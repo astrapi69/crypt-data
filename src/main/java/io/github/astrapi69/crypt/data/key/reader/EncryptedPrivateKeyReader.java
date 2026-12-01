@@ -271,7 +271,7 @@ public final class EncryptedPrivateKeyReader
 		final String password) throws IOException, NoSuchAlgorithmException, NoSuchPaddingException,
 		InvalidKeySpecException, InvalidKeyException, InvalidAlgorithmParameterException
 	{
-		final EncryptedPrivateKeyInfo encryptedPrivateKeyInfo = new EncryptedPrivateKeyInfo(
+		final EncryptedPrivateKeyInfo encryptedPrivateKeyInfo = readEncryptedPrivateKeyInfo(
 			encryptedPrivateKeyBytes);
 		requireBoundedIterationCount(encryptedPrivateKeyBytes);
 		final String algName = encryptedPrivateKeyInfo.getAlgName();
@@ -311,7 +311,66 @@ public final class EncryptedPrivateKeyReader
 	private static void requireBoundedIterationCount(final byte[] encryptedPrivateKeyBytes)
 		throws InvalidAlgorithmParameterException
 	{
-		final BigInteger iterationCount = iterationCountOf(encryptedPrivateKeyBytes);
+		requireWithinTheBound(iterationCountOf(encryptedPrivateKeyBytes));
+	}
+
+	/**
+	 * Reads the DER encoded EncryptedPrivateKeyInfo, and answers a file that is refused while it is
+	 * read because of its iteration count the way {@link #requireBoundedIterationCount(byte[])}
+	 * does.
+	 * <p>
+	 * The JDK builds the scheme's parameters while it reads the file, with the provider that has
+	 * them, and a provider may bound the count there itself: Bouncy Castle from 1.87 on refuses a
+	 * PKCS#12 count above its own bound with an {@link IOException}, before this reader's check is
+	 * reached. Which exception a count outside the bound gets must not depend on the provider's
+	 * version, so the count is read from the file then, and one outside the bound is refused as
+	 * everywhere else; any other failure of the read stays the {@link IOException} it was
+	 *
+	 * @param encryptedPrivateKeyBytes
+	 *            the DER encoded EncryptedPrivateKeyInfo
+	 * @return the {@link EncryptedPrivateKeyInfo} read
+	 * @throws IOException
+	 *             if the file cannot be read for another reason than its iteration count
+	 * @throws InvalidAlgorithmParameterException
+	 *             if the read fails and the file names a count outside the bound
+	 */
+	private static EncryptedPrivateKeyInfo readEncryptedPrivateKeyInfo(
+		final byte[] encryptedPrivateKeyBytes)
+		throws IOException, InvalidAlgorithmParameterException
+	{
+		try
+		{
+			return new EncryptedPrivateKeyInfo(encryptedPrivateKeyBytes);
+		}
+		catch (IOException refusedWhileRead)
+		{
+			final BigInteger iterationCount;
+			try
+			{
+				iterationCount = iterationCountOf(encryptedPrivateKeyBytes);
+			}
+			catch (InvalidAlgorithmParameterException noCountToRead)
+			{
+				// the file names no count this reader can read, so the count is not why the read
+				// failed: the failure of the read is the answer
+				throw refusedWhileRead;
+			}
+			requireWithinTheBound(iterationCount);
+			throw refusedWhileRead;
+		}
+	}
+
+	/**
+	 * Refuses an iteration count outside 1 to {@link #MAXIMUM_ITERATION_COUNT}
+	 *
+	 * @param iterationCount
+	 *            the count a key file names
+	 * @throws InvalidAlgorithmParameterException
+	 *             if the count is outside the bound
+	 */
+	private static void requireWithinTheBound(final BigInteger iterationCount)
+		throws InvalidAlgorithmParameterException
+	{
 		if (iterationCount.signum() <= 0
 			|| iterationCount.compareTo(BigInteger.valueOf(MAXIMUM_ITERATION_COUNT)) > 0)
 		{
