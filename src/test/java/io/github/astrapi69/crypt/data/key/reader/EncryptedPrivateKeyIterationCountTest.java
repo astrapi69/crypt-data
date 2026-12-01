@@ -30,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.SecureRandom;
 import java.security.Security;
@@ -155,6 +156,38 @@ class EncryptedPrivateKeyIterationCountTest
 			() -> EncryptedPrivateKeyReader.readPasswordProtectedPrivateKey(keyFile, password));
 
 		assertDerived(derived);
+	}
+
+	@Test
+	@DisplayName("bytes that are no key file stay the failure of the read")
+	void bytesThatAreNoKeyFile_stayTheFailureOfTheRead()
+	{
+		byte[] noKeyFile = "this file holds no encrypted key".getBytes(StandardCharsets.US_ASCII);
+
+		assertThrows(IOException.class,
+			() -> EncryptedPrivateKeyReader.readPasswordProtectedPrivateKey(noKeyFile, password));
+	}
+
+	/**
+	 * A file the JDK refuses while it reads it for another reason than its count: PBES2 with a
+	 * cipher the JDK's parameters do not know. The count it names lies within the bound, so the
+	 * refusal is not turned into the one for a count
+	 */
+	@Test
+	@DisplayName("a key file the read refuses with a count within the bound stays the failure of the read")
+	void aKeyFileTheReadRefusesWithACountWithinTheBound_staysTheFailureOfTheRead()
+	{
+		byte[] keyFile = encode(PKCSObjectIdentifiers.id_PBES2,
+			new PBES2Parameters(
+				new KeyDerivationFunc(PKCSObjectIdentifiers.id_PBKDF2,
+					new PBKDF2Params(random(16), 2048,
+						new AlgorithmIdentifier(PKCSObjectIdentifiers.id_hmacWithSHA256,
+							DERNull.INSTANCE))),
+				new EncryptionScheme(new ASN1ObjectIdentifier("1.2.3.4"),
+					new DEROctetString(random(16)))));
+
+		assertThrows(IOException.class,
+			() -> EncryptedPrivateKeyReader.readPasswordProtectedPrivateKey(keyFile, password));
 	}
 
 	@Test
