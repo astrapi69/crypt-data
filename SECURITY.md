@@ -65,7 +65,8 @@ one. The advisory follows the release on Maven Central, never precedes it.
 
 The release does not describe the defect ahead of the advisory either. Until
 the advisory is published, the fix carries no advisory id and no description of
-the defect in public: its commit and its pull request are worded neutrally, and
+the defect in public: its branch, its commits, its pull request and its tests are worded
+neutrally, and
 the CHANGELOG carries one neutral line for it. The id and the description
 appear first in the advisory, which is published once the artifacts are
 verified on Maven Central, then in the text of the GitHub release and, as the
