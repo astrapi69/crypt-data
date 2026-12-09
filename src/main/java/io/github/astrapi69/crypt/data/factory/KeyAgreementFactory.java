@@ -47,6 +47,14 @@ public class KeyAgreementFactory
 {
 
 	/**
+	 * Creates a {@link KeyAgreementFactory}. Every method of the class is static, so no caller
+	 * needs an object of it; the constructor is public because the releases so far had it
+	 */
+	public KeyAgreementFactory()
+	{
+	}
+
+	/**
 	 * Factory method for creating a new shared {@link SecretKey} object from the given arguments
 	 *
 	 * @param sharedSecretModel
