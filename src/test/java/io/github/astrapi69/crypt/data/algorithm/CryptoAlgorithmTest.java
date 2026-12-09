@@ -25,7 +25,10 @@
 package io.github.astrapi69.crypt.data.algorithm;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 import org.meanbean.lang.Factory;
@@ -61,6 +64,35 @@ public class CryptoAlgorithmTest
 		interfaceAes = CryptoAlgorithm.newAlgorithm(algorithmName);
 		name = interfaceAes.getAlgorithm();
 		assertEquals(algorithmName, name);
+	}
+
+	/**
+	 * Two algorithms are equal when they name the same algorithm, and never equal to an object of
+	 * another type, even one that carries the same name
+	 */
+	@Test
+	public void equalsComparesTheAlgorithmName()
+	{
+		CryptoAlgorithm aes = (CryptoAlgorithm)CryptoAlgorithm.newAlgorithm("AES");
+
+		assertEquals(aes, CryptoAlgorithm.newAlgorithm("AES"));
+		assertEquals(aes.hashCode(), CryptoAlgorithm.newAlgorithm("AES").hashCode());
+		assertNotEquals(aes, CryptoAlgorithm.newAlgorithm("RSA"));
+		assertNotEquals(aes, "AES");
+		assertNotEquals(aes, null);
+	}
+
+	/**
+	 * {@link CryptoAlgorithm#canEqual(Object)} accepts a {@link CryptoAlgorithm} and nothing else
+	 */
+	@Test
+	public void canEqualAcceptsACryptoAlgorithmOnly()
+	{
+		CryptoAlgorithm aes = (CryptoAlgorithm)CryptoAlgorithm.newAlgorithm("AES");
+
+		assertTrue(aes.canEqual(CryptoAlgorithm.newAlgorithm("RSA")));
+		assertFalse(aes.canEqual("AES"));
+		assertFalse(aes.canEqual(null));
 	}
 
 	/**

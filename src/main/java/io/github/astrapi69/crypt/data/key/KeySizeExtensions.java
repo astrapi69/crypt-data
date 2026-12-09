@@ -42,6 +42,14 @@ public class KeySizeExtensions
 {
 
 	/**
+	 * Creates a {@link KeySizeExtensions}. Every method of the class is static, so no caller needs
+	 * an object of it; the constructor is public because the releases so far had it
+	 */
+	public KeySizeExtensions()
+	{
+	}
+
+	/**
 	 * Generic method to determine supported key sizes for a cryptographic service
 	 *
 	 * @param <T>
