@@ -210,27 +210,47 @@ own keyring; the fingerprints are what to compare.
 What a release consists of, in the order it is run (#87):
 
 1. **One pull request** with the CHANGELOG entry and `projectVersion` without `-SNAPSHOT`
-   (`docs: changelog for X.Y, and the version that carries it`), the full build green on it.
+   (`docs: changelog for X.Y, and the version that carries it`), the full build green on it. For
+   the fix of a security advisory that is not published yet, the entry carries one neutral SECURITY
+   line and nothing else: no advisory id and no description of the defect or of its fix, for
+   example "Fixes a security issue; its advisory follows once this release is on Maven Central."
+   The id and the description appear first in the advisory itself (step 4).
 2. **Tag the merge commit** with `./gradlew tagRelease`, which names it `RELEASE-X.Y`, and push the
    tag. The publish workflow uploads to the Central Portal, where the maintainer releases it. A
    pushed tag is never moved or deleted; a failed run is fixed on the branch and re-run.
 3. **Verify on Central**, with the artifacts downloaded inside the command that checks them: the
    jar, pom, `.module`, `-sources.jar`, `-javadoc.jar`, and `gpg --verify` on the `.asc`.
-4. **GitHub release** from the CHANGELOG entry.
+4. **GitHub release** from the CHANGELOG entry. Where the release carries a security fix, its
+   advisory is published first, as soon as the artifacts are verified. Only then does the text of
+   the GitHub release name the advisory's id, and a pull request of its own against `develop` adds
+   that id to the neutral line of the CHANGELOG and changes nothing else: the description stays in
+   the advisory.
 5. **`master` follows the release**: `git merge --no-ff "RELEASE-X.Y^{commit}"` on `master`, never
    a force push. Afterwards `git diff RELEASE-X.Y master` is empty - `master` is always the latest
    release, nothing else.
 6. **Open the next cycle**: `projectVersion` to the next `-SNAPSHOT`, and `apiBaselineVersion` to the
    release just made, so the compatibility gate compares against what is actually out.
+7. **Bump drafts in the consumers** (RL-127): in every repository of the family that declares
+   crypt-data, a draft pull request that raises it to the release and shows the build before and
+   after it, so that a break shows the day the release appears; each is merged by RL-065, a runtime
+   major in a session of its own.
 
 `./gradlew build` runs `apiCompatibility`, which compares the public API with the last release on
 Maven Central and, within the same major version, fails on a binary or source incompatible change
 unless a documented entry (element, reason, issue) in `gradle/api-compatibility-exclusions.gradle`
 accepts it; a higher major only reports it.
-7. **Bump drafts in the consumers** (RL-127): in every repository of the family that declares
-   crypt-data, a draft pull request that raises it to the release and shows the build before and
-   after it, so that a break shows the day the release appears; each is merged by RL-065, a runtime
-   major in a session of its own.
+
+**A security fix on its way to a release.** Until its advisory is published, nothing public says
+that a change is the fix of an advisory, or describes the defect: not the branch name, not the
+commit message, not the title or the body of the pull request, not a test plan and not the
+CHANGELOG beyond the neutral line of step 1 (rules AG-032 and AG-117 of the
+[rules this family is developed by](https://github.com/astrapi69/astrapi69/blob/main/rules/core/security.md)).
+This holds whoever found the defect, the maintainer included ([SECURITY.md](SECURITY.md)). A fix
+made in an advisory's private fork reaches a public branch as one squash commit with a neutral
+message, because the commits of a pull request stay readable after it is merged. A patch release
+follows the same steps. mystic-crypt, which releases the same way, is why this is written down:
+the pull request of its 13.11.1 fix and its CHANGELOG entry described the fix about two hours
+before the advisory was published (astrapi69/mystic-crypt#337, #162).
 
 ## What can i do to support this project
 
