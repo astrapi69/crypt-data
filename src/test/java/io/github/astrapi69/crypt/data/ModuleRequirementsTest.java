@@ -37,6 +37,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -97,17 +98,34 @@ public class ModuleRequirementsTest
 	}
 
 	/**
-	 * Pins today's descriptor: lombok is required without {@code static}, and no runtime jar
-	 * provides it, so a consumer on the module path cannot resolve this library without adding
-	 * lombok itself
+	 * Every module the descriptor requires without {@code static} is a system module or comes with
+	 * this library as a runtime jar, so a consumer on the module path resolves the library with
+	 * what it gets
 	 *
 	 * @throws Exception
 	 *             when the descriptor cannot be read
 	 */
 	@Test
-	public void lombokIsTheOneRequirementNoRuntimeJarProvides() throws Exception
+	public void everyModuleRequiredAtRunTimeIsThere() throws Exception
 	{
-		assertEquals(List.of("lombok"), requiredModulesNoRuntimeJarProvides());
+		assertEquals(List.of(), requiredModulesNoRuntimeJarProvides());
+	}
+
+	/**
+	 * lombok is needed to compile the library and not to run it, so the descriptor requires it with
+	 * {@code static}
+	 *
+	 * @throws Exception
+	 *             when the descriptor cannot be read
+	 */
+	@Test
+	public void lombokIsRequiredOnlyToCompile() throws Exception
+	{
+		Set<ModuleDescriptor.Requires.Modifier> lombokModifiers = descriptorOfThisLibrary()
+			.requires().stream().filter(requirement -> requirement.name().equals("lombok"))
+			.map(ModuleDescriptor.Requires::modifiers).findFirst().orElseThrow();
+
+		assertEquals(Set.of(ModuleDescriptor.Requires.Modifier.STATIC), lombokModifiers);
 	}
 
 }
