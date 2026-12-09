@@ -466,7 +466,9 @@ public final class CertFactory
 	 * @throws CertificateException
 	 *             if the conversion is unable to be made
 	 * @deprecated the caller should choose the serial number: use
-	 *             {@link #newX509CertificateV3(KeyPair, X500Name, BigInteger, Date, Date, X500Name, String, Extension...)}
+	 *             {@link #newX509CertificateV3(KeyPair, X500Name, BigInteger, Date, Date, X500Name, String, Extension...)},
+	 *             with {@link #newRandomSerialNumber()} for a serial number drawn as this method
+	 *             draws it
 	 */
 	@Deprecated(since = "13.3")
 	public static X509Certificate newX509CertificateV3(KeyPair keyPair, X500Name issuer,
@@ -498,11 +500,13 @@ public final class CertFactory
 	 * A serial number as RFC 5280 section 4.1.2.2 and the CA/Browser Forum baseline ask for it: 158
 	 * bits from {@link SecureRandom}, far above the 64 the baseline requires, below a set 159th
 	 * bit. The number is therefore positive, never 0, and needs no sign byte, so its DER encoding
-	 * is always 20 octets, the most RFC 5280 allows.
+	 * is always 20 octets, the most RFC 5280 allows. A caller that chooses its own validity dates
+	 * passes it to
+	 * {@link #newX509CertificateV3(KeyPair, X500Name, BigInteger, Date, Date, X500Name, String, Extension...)}.
 	 *
 	 * @return the serial number
 	 */
-	private static BigInteger newRandomSerialNumber()
+	public static BigInteger newRandomSerialNumber()
 	{
 		return new BigInteger(SERIAL_NUMBER_BITS - 1, SERIAL_NUMBER_SOURCE)
 			.setBit(SERIAL_NUMBER_BITS - 1);
