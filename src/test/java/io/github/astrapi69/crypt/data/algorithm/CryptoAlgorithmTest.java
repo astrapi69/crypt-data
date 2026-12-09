@@ -80,6 +80,18 @@ public class CryptoAlgorithmTest
 		assertNotEquals(aes, CryptoAlgorithm.newAlgorithm("RSA"));
 		assertNotEquals(aes, "AES");
 		assertNotEquals(aes, null);
+		assertNotEquals(aes.hashCode(), CryptoAlgorithm.newAlgorithm("RSA").hashCode());
+	}
+
+	/**
+	 * {@link CryptoAlgorithm#toString()} names the class and the algorithm, in the format the
+	 * releases before had
+	 */
+	@Test
+	public void toStringNamesTheAlgorithm()
+	{
+		assertEquals("CryptoAlgorithm(algorithm=AES)",
+			CryptoAlgorithm.newAlgorithm("AES").toString());
 	}
 
 	/**

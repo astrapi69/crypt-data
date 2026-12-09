@@ -28,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -46,6 +47,7 @@ import java.time.ZonedDateTime;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -337,6 +339,35 @@ class ModelClassContractTest
 
 	@ParameterizedTest(name = "{0}")
 	@MethodSource("modelClasses")
+	@DisplayName("hashCode follows the fields: the object and its one-field variants do not all share one hash code")
+	void hashCode_followsTheFields(final String name, final Class<?> type) throws Exception
+	{
+		Set<Integer> hashCodes = new HashSet<>();
+		hashCodes.add(build(type, 0, Map.of()).hashCode());
+
+		for (Field field : fields(type))
+		{
+			hashCodes.add(build(type, 0, Map.of(field.getName(), sample(field, 1))).hashCode());
+		}
+
+		assertTrue(hashCodes.size() > 1, name + " gives every variant the hash code " + hashCodes);
+	}
+
+	@ParameterizedTest(name = "{0}")
+	@MethodSource("modelClasses")
+	@DisplayName("canEqual accepts an object of the class and refuses an object of another type")
+	void canEqual_acceptsAnObjectOfTheClassOnly(final String name, final Class<?> type)
+		throws Exception
+	{
+		Method canEqual = type.getDeclaredMethod("canEqual", Object.class);
+		Object model = build(type, 0, Map.of());
+
+		assertTrue((Boolean)canEqual.invoke(model, build(type, 1, Map.of())));
+		assertFalse((Boolean)canEqual.invoke(model, name));
+	}
+
+	@ParameterizedTest(name = "{0}")
+	@MethodSource("modelClasses")
 	@DisplayName("equals holds for the object itself and refuses null, another type and a subclass that refuses")
 	void equals_holdsForItself_andRefusesWhatItCannotEqual(final String name, final Class<?> type)
 		throws Exception
@@ -545,12 +576,12 @@ class ModelClassContractTest
 	private static void set(final Class<?> type, final Object builder, final Field field,
 		final Object value) throws Exception
 	{
-		if (field.getType() == List.class)
-		{
-			builderType(type).getMethod(field.getName(), Collection.class).invoke(builder, value);
-			return;
-		}
-		builderType(type).getMethod(field.getName(), field.getType()).invoke(builder, value);
+		Class<?> parameterType = field.getType() == List.class ? Collection.class : field.getType();
+		Object returned = builderType(type).getMethod(field.getName(), parameterType)
+			.invoke(builder, value);
+
+		assertSame(builder, returned, field.getName() + " of the builder of " + type.getSimpleName()
+			+ " returns the builder");
 	}
 
 	private static Object get(final Object model, final Field field) throws Exception
