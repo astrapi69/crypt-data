@@ -14,8 +14,13 @@ on:
     branches: [ master, develop ]
   # a test written before its code runs red on a branch of its own, pushed for that run alone and
   # deleted after it, without a pull request, and so does a measurement of the build. Such a run
-  # publishes nothing: that step runs on a push only
+  # publishes nothing: that step runs on a push only. It runs the mutation tests only when asked to
   workflow_dispatch:
+    inputs:
+      pitest:
+        description: 'Also run the mutation tests (PIT), as a push to develop or master does'
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -72,7 +77,13 @@ jobs:
             build/test-results
             build/reports/tests
           retention-days: 14
+      # The mutation tests run after every merge, on develop and master, and decide the floor there; a
+      # pull request does not run them (the maintainer's decision of 2026-12-10: a pull request runs the
+      # build and the tests, the heavy suites run on the main line). A red run on develop is fixed before
+      # anything else, or the pull request that caused it is reverted. A branch gets a run when a change
+      # needs one: gh workflow run gradle.yml --ref <branch> -f pitest=true
       - name: Mutation testing (PIT, fails below mutationThreshold in build.gradle)
+        if: ${{ github.event_name == 'push' || inputs.pitest }}
         run: |
           ./gradlew pitest
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
