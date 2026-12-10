@@ -46,6 +46,14 @@ public class KeyInfoExtensions
 {
 
 	/**
+	 * Creates a {@link KeyInfoExtensions}. Every method of the class is static, so no caller needs
+	 * an object of it; the constructor is public because the releases so far had it
+	 */
+	public KeyInfoExtensions()
+	{
+	}
+
+	/**
 	 * Reads the given byte array with the given algorithm and returns the {@link PrivateKey} object
 	 *
 	 * @param keyInfo

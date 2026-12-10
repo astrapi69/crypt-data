@@ -24,29 +24,26 @@
  */
 package io.github.astrapi69.crypt.data.algorithm;
 
+import java.util.Objects;
+
 import io.github.astrapi69.crypt.api.algorithm.Algorithm;
-import lombok.AccessLevel;
-import lombok.Data;
-import lombok.NonNull;
-import lombok.experimental.FieldDefaults;
 
 /**
  * The class {@link CryptoAlgorithm} provides factory method for create an algorithm from string for
  * encryption or decryption.
  */
-@Data
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class CryptoAlgorithm implements Algorithm
 {
-	/** the algorithm */
-	String algorithm;
+	/**
+	 * the algorithm
+	 */
+	private final String algorithm;
 
 	/**
 	 * Private constructor
 	 * <p>
 	 * No null check on the parameter here on purpose: the only caller is the factory method
-	 * {@link #newAlgorithm(String)}, whose {@code @NonNull} parameter already rejects null with the
-	 * very same {@link NullPointerException} message
+	 * {@link #newAlgorithm(String)}, which rejects null itself with a {@link NullPointerException}
 	 *
 	 * @param algorithm
 	 *            the algorithm
@@ -63,8 +60,9 @@ public class CryptoAlgorithm implements Algorithm
 	 *            the algorithm
 	 * @return the new {@link Algorithm}
 	 */
-	public static Algorithm newAlgorithm(@NonNull final String algorithm)
+	public static Algorithm newAlgorithm(final String algorithm)
 	{
+		Objects.requireNonNull(algorithm, "algorithm is marked non-null but is null");
 		return new CryptoAlgorithm(algorithm);
 	}
 
@@ -76,5 +74,57 @@ public class CryptoAlgorithm implements Algorithm
 	public String name()
 	{
 		return this.algorithm;
+	}
+
+	/**
+	 * Returns the algorithm
+	 *
+	 * @return the algorithm
+	 */
+	public String getAlgorithm()
+	{
+		return this.algorithm;
+	}
+
+	@Override
+	public boolean equals(final Object o)
+	{
+		if (o == this)
+		{
+			return true;
+		}
+		// canEqual is not asked: the private constructor leaves no subclass that could refuse
+		if (!(o instanceof CryptoAlgorithm other))
+		{
+			return false;
+		}
+		return Objects.equals(getAlgorithm(), other.getAlgorithm());
+	}
+
+	@Override
+	public int hashCode()
+	{
+		return Objects.hash(getAlgorithm());
+	}
+
+	/**
+	 * Whether the given object can be equal to this one, which holds for an instance of
+	 * {@link CryptoAlgorithm}. The constructor is private, so no subclass exists that could
+	 * override it, and {@link #equals(Object)} does not ask it; it stays because it is part of the
+	 * published API
+	 *
+	 * @param other
+	 *            the other object
+	 * @return true if the other object is an instance of {@link CryptoAlgorithm}
+	 */
+	protected boolean canEqual(final Object other)
+	{
+		return other instanceof CryptoAlgorithm;
+	}
+
+	@Override
+	public String toString()
+	{
+		return "CryptoAlgorithm(algorithm=" + this.getAlgorithm() + ")";
 	}
 }

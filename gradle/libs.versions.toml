@@ -1,26 +1,25 @@
 [versions]
-bcpkix-jdk18on-version = "1.86"
-bcprov-jdk18on-version = "1.86"
+bcpkix-jdk18on-version = "1.87"
+bcprov-jdk18on-version = "1.87"
 checksum-up-version = "3.2"
 commons-codec-version = "1.23.0"
 commons-csv-version = "1.14.1"
 commons-io-version = "2.22.0"
-commons-lang3-version = "3.21.0"
+commons-lang3-version = "3.22.0"
 crypt-api-version = "10.3"
-csv-worker-version = "1.0"
-file-worker-version = "19.1"
+file-worker-version = "21.1"
 gradle-plugin-lombok-version = "9.8.3"
 gradle-plugin-nmcp-version = "1.6.2"
 gradle-plugin-pitest-version = "1.19.0"
-gradle-plugin-spotless-version = "8.10.4"
+gradle-plugin-spotless-version = "8.12.0"
 gradle-plugin-test-results-complete-version = "1.0"
 gradle-plugin-version-catalog-update-version = "1.1.2"
 gradle-plugin-versions-version = "0.67.0"
-guava-version = "33.7.2-jre"
-japicmp-version = "0.26.5"
+guava-version = "33.8.0-jre"
+japicmp-version = "0.28.0"
 jobj-contract-verifier-version = "5.2"
-jobj-core-version = "9.1"
-jsoup-version = "1.23.2"
+jobj-core-version = "10.0"
+jsoup-version = "1.24.1"
 jsr305-version = "3.0.2"
 junit-jupiter-params-version = "6.1.3"
 junit-jupiter-version = "6.1.3"
@@ -28,14 +27,13 @@ junit-platform-launcher-version = "6.1.3"
 lombok-version = "1.18.48"
 meanbean-factories-version = "3.1"
 meanbean-version = "3.0.0-M9"
-mockito-core-version = "5.24.0"
+mockito-core-version = "5.25.0"
 pitest-junit5-plugin-version = "1.2.3"
-pitest-version = "1.30.0"
-random-beans-version = "3.9.0"
+pitest-version = "1.30.2"
 randomizer-version = "10.7"
-silly-collection-version = "29.2"
+silly-collection-version = "30.0"
 silly-io-version = "5.0"
-silly-strings-version = "9.2"
+silly-strings-version = "10"
 test-object-version = "9.1"
 throwable-version = "3"
 time-machine-version = "3"
@@ -50,7 +48,6 @@ commons-csv = { module = "org.apache.commons:commons-csv", version.ref = "common
 commons-io = { module = "commons-io:commons-io", version.ref = "commons-io-version" }
 commons-lang3 = { module = "org.apache.commons:commons-lang3", version.ref = "commons-lang3-version" }
 crypt-api = { module = "io.github.astrapi69:crypt-api", version.ref = "crypt-api-version" }
-csv-worker = { module = "io.github.astrapi69:csv-worker", version.ref = "csv-worker-version" }
 file-worker = { module = "io.github.astrapi69:file-worker", version.ref = "file-worker-version" }
 guava = { module = "com.google.guava:guava", version.ref = "guava-version" }
 japicmp = { module = "com.github.siom79.japicmp:japicmp", version.ref = "japicmp-version" }
@@ -66,7 +63,6 @@ meanbean = { module = "com.github.meanbeanlib:meanbean", version.ref = "meanbean
 meanbean-factories = { module = "io.github.astrapi69:meanbean-factories", version.ref = "meanbean-factories-version" }
 mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockito-core-version" }
 mockito-junit-jupiter = { module = "org.mockito:mockito-junit-jupiter", version.ref = "mockito-core-version" }
-random-beans = { module = "io.github.benas:random-beans", version.ref = "random-beans-version" }
 randomizer = { module = "io.github.astrapi69:randomizer", version.ref = "randomizer-version" }
 silly-collection = { module = "io.github.astrapi69:silly-collection", version.ref = "silly-collection-version" }
 silly-io = { module = "io.github.astrapi69:silly-io", version.ref = "silly-io-version" }
@@ -79,7 +75,6 @@ vintage-time = { module = "io.github.astrapi69:vintage-time", version.ref = "vin
 [bundles]
 unit-testing = [
     "commons-csv",
-    "csv-worker",
     "jsoup",
     "junit-jupiter",
     "junit-jupiter-params",

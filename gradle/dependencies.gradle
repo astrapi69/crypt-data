@@ -23,7 +23,6 @@ dependencies {
     testImplementation libs.vintage.time
     testImplementation libs.time.machine
     testImplementation libs.test.object
-    testImplementation libs.random.beans
     testImplementation libs.randomizer
     testImplementation libs.checksum.up
     testImplementation libs.meanbean

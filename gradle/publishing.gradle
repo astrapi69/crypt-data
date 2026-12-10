@@ -12,10 +12,12 @@ task javadocJar(type: Jar) {
 
 javadoc {
     // A javadoc error breaks the build instead of being silently packaged into the published
-    // -javadoc.jar. The family's -Werror (silly-strings#65) does not fit yet: the delombok'd
-    // sources carry "use of default constructor" warnings that lombok generates; -Werror follows
-    // when they are gone (#142).
+    // -javadoc.jar, and so does a warning (the family's -Werror, silly-strings#65): a warning
+    // counted by searching the output depends on the tool's language, a build that fails on one
+    // does not. It became possible once the classes whose members lombok generated, which javadoc
+    // never saw, were written by hand (#142).
     failOnError = true
+    options.addBooleanOption("Werror", true)
     // The generated HTML takes its interface language from the JVM's default locale, so the 13.3
     // -javadoc.jar built on a German machine differed from Maven Central's English one in 120 of
     // 166 files, every difference a translated interface string, and the published jar could not

@@ -35,6 +35,12 @@ public class ObfuscationOperationRuleComparator
 		Comparator<ObfuscationOperationRule<Character, Character>>
 {
 
+	/**
+	 * Creates a comparator of {@link ObfuscationOperationRule} objects
+	 */
+	public ObfuscationOperationRuleComparator()
+	{
+	}
 
 	/** {@inheritDoc} */
 	@Override

@@ -46,6 +46,14 @@ public class KeyModelExtensions
 {
 
 	/**
+	 * Creates a {@link KeyModelExtensions}. Every method of the class is static, so no caller needs
+	 * an object of it; the constructor is public because the releases so far had it
+	 */
+	public KeyModelExtensions()
+	{
+	}
+
+	/**
 	 * Reads the given byte array with the given algorithm and returns the {@link PrivateKey}
 	 * object.
 	 *

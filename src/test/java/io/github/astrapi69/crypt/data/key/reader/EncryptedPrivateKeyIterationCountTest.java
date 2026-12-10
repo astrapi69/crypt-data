@@ -30,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.SecureRandom;
 import java.security.Security;
@@ -158,6 +159,38 @@ class EncryptedPrivateKeyIterationCountTest
 	}
 
 	@Test
+	@DisplayName("bytes that are no key file stay the failure of the read")
+	void bytesThatAreNoKeyFile_stayTheFailureOfTheRead()
+	{
+		byte[] noKeyFile = "this file holds no encrypted key".getBytes(StandardCharsets.US_ASCII);
+
+		assertThrows(IOException.class,
+			() -> EncryptedPrivateKeyReader.readPasswordProtectedPrivateKey(noKeyFile, password));
+	}
+
+	/**
+	 * A file the JDK refuses while it reads it for another reason than its count: PBES2 with a
+	 * cipher the JDK's parameters do not know. The count it names lies within the bound, so the
+	 * refusal is not turned into the one for a count
+	 */
+	@Test
+	@DisplayName("a key file the read refuses with a count within the bound stays the failure of the read")
+	void aKeyFileTheReadRefusesWithACountWithinTheBound_staysTheFailureOfTheRead()
+	{
+		byte[] keyFile = encode(PKCSObjectIdentifiers.id_PBES2,
+			new PBES2Parameters(
+				new KeyDerivationFunc(PKCSObjectIdentifiers.id_PBKDF2,
+					new PBKDF2Params(random(16), 2048,
+						new AlgorithmIdentifier(PKCSObjectIdentifiers.id_hmacWithSHA256,
+							DERNull.INSTANCE))),
+				new EncryptionScheme(new ASN1ObjectIdentifier("1.2.3.4"),
+					new DEROctetString(random(16)))));
+
+		assertThrows(IOException.class,
+			() -> EncryptedPrivateKeyReader.readPasswordProtectedPrivateKey(keyFile, password));
+	}
+
+	@Test
 	@DisplayName("a key file whose scheme names no count this reader knows is refused")
 	void aKeyFileWithAnUnknownScheme_isRefused()
 	{
@@ -169,6 +202,45 @@ class EncryptedPrivateKeyIterationCountTest
 
 		assertEquals("The key file is encrypted with 1.2.3.4, a scheme whose iteration count this"
 			+ " reader does not read", refused.getMessage());
+	}
+
+	/**
+	 * The schemes whose files the JDK takes with NULL parameters while it reads them (measured on
+	 * JDK 25.0.5 with Bouncy Castle appended): the PKCS#12 schemes, the PBES1 schemes and PBES2
+	 */
+	static Stream<ASN1ObjectIdentifier> schemesTheJdkTakesWithNullParameters()
+	{
+		return Stream.of(PKCSObjectIdentifiers.pbeWithSHAAnd3_KeyTripleDES_CBC,
+			PKCSObjectIdentifiers.pbeWithSHAAnd2_KeyTripleDES_CBC,
+			PKCSObjectIdentifiers.pbeWithSHAAnd128BitRC4,
+			PKCSObjectIdentifiers.pbeWithSHAAnd40BitRC4,
+			PKCSObjectIdentifiers.pbeWithSHAAnd128BitRC2_CBC,
+			PKCSObjectIdentifiers.pbeWithSHAAnd40BitRC2_CBC,
+			PKCSObjectIdentifiers.pbeWithMD2AndDES_CBC, PKCSObjectIdentifiers.pbeWithMD2AndRC2_CBC,
+			PKCSObjectIdentifiers.pbeWithMD5AndDES_CBC, PKCSObjectIdentifiers.pbeWithMD5AndRC2_CBC,
+			PKCSObjectIdentifiers.pbeWithSHA1AndDES_CBC,
+			PKCSObjectIdentifiers.pbeWithSHA1AndRC2_CBC, PKCSObjectIdentifiers.id_PBES2);
+	}
+
+	/**
+	 * Parameters that are not what the scheme expects: the JDK takes them while it reads the file,
+	 * and the reader refuses them before any key is derived
+	 */
+	@ParameterizedTest(name = "{0} with NULL parameters is refused before the key is derived")
+	@MethodSource("schemesTheJdkTakesWithNullParameters")
+	void aKeyFileWithUnreadableParameters_isRefused(final ASN1ObjectIdentifier scheme)
+	{
+		byte[] keyFile = encode(scheme, DERNull.INSTANCE);
+
+		InvalidAlgorithmParameterException refused = assertTimeoutPreemptively(REFUSED_AT_ONCE,
+			() -> assertThrows(InvalidAlgorithmParameterException.class,
+				() -> EncryptedPrivateKeyReader.readPasswordProtectedPrivateKey(keyFile,
+					password)));
+
+		assertTrue(
+			refused.getMessage().startsWith(
+				"The parameters of the key file's password-based encryption cannot be read: "),
+			refused.getMessage());
 	}
 
 	/**
