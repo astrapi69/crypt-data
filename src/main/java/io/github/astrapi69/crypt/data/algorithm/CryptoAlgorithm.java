@@ -43,8 +43,7 @@ public class CryptoAlgorithm implements Algorithm
 	 * Private constructor
 	 * <p>
 	 * No null check on the parameter here on purpose: the only caller is the factory method
-	 * {@link #newAlgorithm(String)}, whose {@code @NonNull} parameter already rejects null with the
-	 * very same {@link NullPointerException} message
+	 * {@link #newAlgorithm(String)}, which rejects null itself with a {@link NullPointerException}
 	 *
 	 * @param algorithm
 	 *            the algorithm
