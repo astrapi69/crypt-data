@@ -37,8 +37,6 @@ import java.security.UnrecoverableEntryException;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateException;
 
-import io.github.astrapi69.crypt.api.type.KeystoreType;
-import io.github.astrapi69.crypt.data.factory.KeyStoreFactory;
 
 /**
  * The extension class {@link KeyStoreExtensions} provides extension methods for the
@@ -255,8 +253,11 @@ public final class KeyStoreExtensions
 		throws NoSuchAlgorithmException, CertificateException, FileNotFoundException,
 		KeyStoreException, IOException
 	{
-		KeyStore keyStore = KeyStoreFactory.loadKeyStore(keystoreFile, KeystoreType.JKS.name(),
-			password);
+		if (!keystoreFile.isFile())
+		{
+			throw new FileNotFoundException("'" + keystoreFile + "' is not a file");
+		}
+		KeyStore keyStore = KeyStore.getInstance(keystoreFile, password.toCharArray());
 
 		keyStore.deleteEntry(alias);
 		store(keyStore, keystoreFile, password);
