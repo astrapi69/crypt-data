@@ -30,6 +30,9 @@ javadoc {
     if (JavaVersion.current().isJava9Compatible()) {
         options.addBooleanOption("html5", true)
     }
+    // The JDK's javadoc puts 4 MB of web fonts into every -javadoc.jar, more than everything else in it. Central
+    // limits the bytes a namespace releases in a month; without the fonts a browser uses its own
+    options.addBooleanOption("-no-fonts", true)
 }
 
 check.dependsOn javadoc
