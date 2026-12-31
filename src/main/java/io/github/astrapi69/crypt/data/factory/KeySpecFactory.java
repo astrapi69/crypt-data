@@ -27,6 +27,7 @@ package io.github.astrapi69.crypt.data.factory;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.security.spec.KeySpec;
+import java.util.Objects;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.DESKeySpec;
@@ -63,6 +64,18 @@ public final class KeySpecFactory
 	}
 
 	/**
+	 * Factory method for creating a new {@link PBEKeySpec} from the given password
+	 *
+	 * @param password
+	 *            the password, which is copied and left as it is given
+	 * @return the new {@link PBEKeySpec} from the given password
+	 */
+	public static KeySpec newPBEKeySpec(final char[] password)
+	{
+		return new PBEKeySpec(Objects.requireNonNull(password, "a password is required"));
+	}
+
+	/**
 	 * Factory method for creating a new {@link PBEKeySpec} from the given password, salt and the
 	 * iteration count
 	 *
@@ -82,6 +95,25 @@ public final class KeySpecFactory
 			return new PBEKeySpec(CompoundAlgorithm.PASSWORD.toCharArray(), salt, iterationCount);
 		}
 		return new PBEKeySpec(password.toCharArray(), salt, iterationCount);
+	}
+
+	/**
+	 * Factory method for creating a new {@link PBEKeySpec} from the given password, salt and the
+	 * iteration count
+	 *
+	 * @param password
+	 *            the password, which is copied and left as it is given
+	 * @param salt
+	 *            the salt
+	 * @param iterationCount
+	 *            the iteration count
+	 * @return the new {@link PBEKeySpec} from the given password, salt and the iteration count
+	 */
+	public static KeySpec newPBEKeySpec(final char[] password, final byte[] salt,
+		final int iterationCount)
+	{
+		return new PBEKeySpec(Objects.requireNonNull(password, "a password is required"), salt,
+			iterationCount);
 	}
 
 	/**

@@ -72,6 +72,10 @@ public final class EncryptedPrivateKeyWriter
 	/**
 	 * Encrypt the given {@link PrivateKey} with the given password and write the result to the
 	 * given {@link File}.
+	 * <p>
+	 * A {@link String} cannot be overwritten once it is not needed any more;
+	 * {@link #encryptPrivateKeyWithPassword(PrivateKey, File, char[])} takes the password as
+	 * characters, which can
 	 *
 	 * @param privateKey
 	 *            the private key to encrypt
@@ -104,12 +108,56 @@ public final class EncryptedPrivateKeyWriter
 		NoSuchPaddingException, InvalidKeyException, InvalidAlgorithmParameterException,
 		IllegalBlockSizeException, BadPaddingException, InvalidParameterSpecException, IOException
 	{
+		encryptPrivateKeyWithPassword(privateKey, file, password.toCharArray());
+	}
+
+	/**
+	 * Encrypt the given {@link PrivateKey} with the given password and write the result to the
+	 * given {@link File}.
+	 *
+	 * @param privateKey
+	 *            the private key to encrypt
+	 * @param file
+	 *            the file
+	 * @param password
+	 *            the password, which is left as it is given
+	 * @throws NoSuchAlgorithmException
+	 *             is thrown if instantiation of the SecretKeyFactory object fails.
+	 * @throws InvalidKeySpecException
+	 *             is thrown if generation of the SecretKey object fails.
+	 * @throws NoSuchPaddingException
+	 *             is thrown if instantiation of the cypher object fails
+	 * @throws InvalidKeyException
+	 *             is thrown if initialization of the cipher object fails
+	 * @throws InvalidAlgorithmParameterException
+	 *             is thrown if initialization of the cypher object fails.
+	 * @throws IllegalBlockSizeException
+	 *             the illegal block size exception
+	 * @throws BadPaddingException
+	 *             is thrown when a particular padding mechanism is expected for the input data but
+	 *             the data is not padded properly.
+	 * @throws InvalidParameterSpecException
+	 *             the invalid parameter spec exception
+	 * @throws IOException
+	 *             Signals that an I/O exception has occurred
+	 */
+	public static void encryptPrivateKeyWithPassword(final PrivateKey privateKey, final File file,
+		final char[] password) throws NoSuchAlgorithmException, InvalidKeySpecException,
+		NoSuchPaddingException, InvalidKeyException, InvalidAlgorithmParameterException,
+		IllegalBlockSizeException, BadPaddingException, InvalidParameterSpecException, IOException
+	{
+		// asked before the file is opened, which empties it
+		Objects.requireNonNull(password, "a password is required");
 		encryptPrivateKeyWithPassword(privateKey, new FileOutputStream(file), password);
 	}
 
 	/**
 	 * Encrypt the given {@link PrivateKey} with the given password and write the result to the
 	 * given {@link OutputStream}.
+	 * <p>
+	 * A {@link String} cannot be overwritten once it is not needed any more;
+	 * {@link #encryptPrivateKeyWithPassword(PrivateKey, OutputStream, char[])} takes the password
+	 * as characters, which can
 	 *
 	 * @param privateKey
 	 *            the private key to encrypt
@@ -143,6 +191,46 @@ public final class EncryptedPrivateKeyWriter
 		InvalidKeyException, InvalidAlgorithmParameterException, IllegalBlockSizeException,
 		BadPaddingException, InvalidParameterSpecException, IOException
 	{
+		encryptPrivateKeyWithPassword(privateKey, outputStream,
+			password == null ? null : password.toCharArray());
+	}
+
+	/**
+	 * Encrypt the given {@link PrivateKey} with the given password and write the result to the
+	 * given {@link OutputStream}.
+	 *
+	 * @param privateKey
+	 *            the private key to encrypt
+	 * @param outputStream
+	 *            the output stream
+	 * @param password
+	 *            the password, which is left as it is given
+	 * @throws NoSuchAlgorithmException
+	 *             is thrown if instantiation of the SecretKeyFactory object fails.
+	 * @throws InvalidKeySpecException
+	 *             is thrown if generation of the SecretKey object fails.
+	 * @throws NoSuchPaddingException
+	 *             is thrown if instantiation of the cypher object fails
+	 * @throws InvalidKeyException
+	 *             is thrown if initialization of the cipher object fails
+	 * @throws InvalidAlgorithmParameterException
+	 *             is thrown if initialization of the cypher object fails.
+	 * @throws IllegalBlockSizeException
+	 *             the illegal block size exception
+	 * @throws BadPaddingException
+	 *             is thrown when a particular padding mechanism is expected for the input data but
+	 *             the data is not padded properly.
+	 * @throws InvalidParameterSpecException
+	 *             the invalid parameter spec exception
+	 * @throws IOException
+	 *             Signals that an I/O exception has occurred.
+	 */
+	public static void encryptPrivateKeyWithPassword(final PrivateKey privateKey,
+		final OutputStream outputStream, final char[] password)
+		throws NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException,
+		InvalidKeyException, InvalidAlgorithmParameterException, IllegalBlockSizeException,
+		BadPaddingException, InvalidParameterSpecException, IOException
+	{
 		Objects.requireNonNull(outputStream);
 		// closed also when the encryption or the write fails, where it used to stay open (#130)
 		try (outputStream)
@@ -156,6 +244,10 @@ public final class EncryptedPrivateKeyWriter
 	/**
 	 * Encrypt the given {@link PrivateKey} with the given password and return the resulted byte
 	 * array.
+	 * <p>
+	 * A {@link String} cannot be overwritten once it is not needed any more;
+	 * {@link #encryptPrivateKeyWithPassword(PrivateKey, char[])} takes the password as characters,
+	 * which can
 	 *
 	 * @param privateKey
 	 *            the private key to encrypt
@@ -187,6 +279,44 @@ public final class EncryptedPrivateKeyWriter
 		NoSuchPaddingException, InvalidKeyException, InvalidAlgorithmParameterException,
 		IllegalBlockSizeException, BadPaddingException, InvalidParameterSpecException, IOException
 	{
+		return encryptPrivateKeyWithPassword(privateKey, password.toCharArray());
+	}
+
+	/**
+	 * Encrypt the given {@link PrivateKey} with the given password and return the resulted byte
+	 * array.
+	 *
+	 * @param privateKey
+	 *            the private key to encrypt
+	 * @param password
+	 *            the password, which is left as it is given
+	 * @return the byte[]
+	 * @throws NoSuchAlgorithmException
+	 *             is thrown if instantiation of the SecretKeyFactory object fails.
+	 * @throws InvalidKeySpecException
+	 *             is thrown if generation of the SecretKey object fails.
+	 * @throws NoSuchPaddingException
+	 *             is thrown if instantiation of the cypher object fails
+	 * @throws InvalidKeyException
+	 *             is thrown if initialization of the cipher object fails
+	 * @throws InvalidAlgorithmParameterException
+	 *             is thrown if initialization of the cypher object fails.
+	 * @throws IllegalBlockSizeException
+	 *             the illegal block size exception
+	 * @throws BadPaddingException
+	 *             is thrown when a particular padding mechanism is expected for the input data but
+	 *             the data is not padded properly.
+	 * @throws InvalidParameterSpecException
+	 *             the invalid parameter spec exception
+	 * @throws IOException
+	 *             Signals that an I/O exception has occurred.
+	 */
+	public static byte[] encryptPrivateKeyWithPassword(final PrivateKey privateKey,
+		final char[] password) throws NoSuchAlgorithmException, InvalidKeySpecException,
+		NoSuchPaddingException, InvalidKeyException, InvalidAlgorithmParameterException,
+		IllegalBlockSizeException, BadPaddingException, InvalidParameterSpecException, IOException
+	{
+		Objects.requireNonNull(password, "a password is required");
 		final byte[] privateKeyEncoded = privateKey.getEncoded();
 
 		final SecureRandom random = new SecureRandom();
@@ -196,7 +326,7 @@ public final class EncryptedPrivateKeyWriter
 		final AlgorithmParameterSpec algorithmParameterSpec = AlgorithmParameterSpecFactory
 			.newPBEParameterSpec(salt, 20);
 
-		final SecretKey secretKey = SecretKeyFactoryExtensions.newSecretKey(password.toCharArray(),
+		final SecretKey secretKey = SecretKeyFactoryExtensions.newSecretKey(password,
 			CompoundAlgorithm.PBE_WITH_SHA1_AND_DES_EDE.getAlgorithm());
 
 		final Cipher pbeCipher = Cipher
@@ -219,6 +349,10 @@ public final class EncryptedPrivateKeyWriter
 	 * Gets the private key from the given encrypted byte array with the given password. This method
 	 * is the counterpart of the method
 	 * {@link EncryptedPrivateKeyWriter#encryptPrivateKeyWithPassword(PrivateKey, String)}
+	 * <p>
+	 * A {@link String} cannot be overwritten once it is not needed any more;
+	 * {@link #getPasswordProtectedPrivateKey(byte[], char[])} takes the password as characters,
+	 * which can
 	 *
 	 * @param derEncodedPkcs8byteArray
 	 *            the DER encoded PKCS#8 encrypted key as byte array
@@ -242,11 +376,42 @@ public final class EncryptedPrivateKeyWriter
 		String password) throws IOException, NoSuchPaddingException, NoSuchAlgorithmException,
 		InvalidKeySpecException, InvalidAlgorithmParameterException, InvalidKeyException
 	{
+		return getPasswordProtectedPrivateKey(derEncodedPkcs8byteArray, password.toCharArray());
+	}
+
+	/**
+	 * Gets the private key from the given encrypted byte array with the given password. This method
+	 * is the counterpart of the method
+	 * {@link EncryptedPrivateKeyWriter#encryptPrivateKeyWithPassword(PrivateKey, char[])}
+	 *
+	 * @param derEncodedPkcs8byteArray
+	 *            the DER encoded PKCS#8 encrypted key as byte array
+	 * @param password
+	 *            the password, which is left as it is given
+	 * @return the private key from the given encrypted byte array with the given password
+	 * @throws IOException
+	 *             Signals that an I/O exception has occurred.
+	 * @throws NoSuchPaddingException
+	 *             is thrown if instantiation of the cypher object fails
+	 * @throws NoSuchAlgorithmException
+	 *             is thrown if instantiation of the cypher object fails.
+	 * @throws InvalidKeySpecException
+	 *             is thrown if initialization of the cipher object fails
+	 * @throws InvalidAlgorithmParameterException
+	 *             is thrown if initialization of the cipher object fails
+	 * @throws InvalidKeyException
+	 *             is thrown if initialization of the cipher object fails
+	 */
+	public static PrivateKey getPasswordProtectedPrivateKey(byte[] derEncodedPkcs8byteArray,
+		final char[] password) throws IOException, NoSuchPaddingException, NoSuchAlgorithmException,
+		InvalidKeySpecException, InvalidAlgorithmParameterException, InvalidKeyException
+	{
+		Objects.requireNonNull(password, "a password is required");
 		EncryptedPrivateKeyInfo encryptPKInfo = new EncryptedPrivateKeyInfo(
 			derEncodedPkcs8byteArray);
 
 		Cipher cipher = Cipher.getInstance(encryptPKInfo.getAlgName());
-		PBEKeySpec pbeKeySpec = new PBEKeySpec(password.toCharArray());
+		PBEKeySpec pbeKeySpec = new PBEKeySpec(password);
 		SecretKeyFactory secFac = SecretKeyFactory.getInstance(encryptPKInfo.getAlgName());
 		Key pbeKey = secFac.generateSecret(pbeKeySpec);
 		AlgorithmParameters algParams = encryptPKInfo.getAlgParameters();

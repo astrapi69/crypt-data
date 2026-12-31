@@ -4,12 +4,20 @@
 Version 13.5-SNAPSHOT
 -------------
 
+ADDED:
+
+- every method of `EncryptedPrivateKeyReader`, `EncryptedPrivateKeyWriter`, `KeyStoreExtensions` and `PemObjectReader`
+  that took a password only as a `String` takes it as `char[]` too, as do `CipherFactory.newCipher(char[], String,
+  byte[], int, int)` and the two `KeySpecFactory.newPBEKeySpec` methods: a caller can overwrite characters once the
+  password is not needed any more. The array is left as it is given, and no password at all is refused (#189)
+
 CHANGED:
 
 - the javadoc jar holds no web fonts any more, which made it about 4 MB larger; the pages use the fonts of the system
 - the text of a `KeyStoreInfo` and of its builder (`toString()`) names the file and the type of the key store and leaves
   the password out. It ends up in log files and error messages; whoever needs the password calls
   `getKeystorePassword()` as before (#188)
+- `KeyStoreExtensions.addAndStorePrivateKey` makes no `String` of the password it is given as `char[]` (#189)
 
 FIXED:
 
