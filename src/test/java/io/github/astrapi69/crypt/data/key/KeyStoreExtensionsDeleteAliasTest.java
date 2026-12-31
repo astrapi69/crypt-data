@@ -57,6 +57,8 @@ import io.github.astrapi69.crypt.data.factory.KeyStoreFactory;
  * {@link KeyStoreExtensions#deleteAlias(File, String, String)} is given a file and no type, so it
  * has to find out itself what kind of key store the file holds
  */
+// the methods that take a password as text are tested for as long as they are there
+@SuppressWarnings("deprecation")
 class KeyStoreExtensionsDeleteAliasTest
 {
 

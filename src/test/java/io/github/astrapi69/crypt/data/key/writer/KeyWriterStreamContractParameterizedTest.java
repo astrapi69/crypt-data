@@ -65,6 +65,8 @@ import io.github.astrapi69.crypt.data.key.reader.EncryptedPrivateKeyReader;
  * {@link PublicKeyWriter}, {@link CertificateWriter} and {@link EncryptedPrivateKeyWriter}: the
  * expected bytes must be written and the given stream must be closed afterwards
  */
+// the methods that take a password as text are tested for as long as they are there
+@SuppressWarnings("deprecation")
 class KeyWriterStreamContractParameterizedTest
 {
 

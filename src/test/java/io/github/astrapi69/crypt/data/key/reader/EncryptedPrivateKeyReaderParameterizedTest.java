@@ -45,6 +45,8 @@ import org.junit.jupiter.params.provider.CsvFileSource;
 /**
  * The unit test class for the class {@link EncryptedPrivateKeyReader}
  */
+// the methods that take a password as text are tested for as long as they are there
+@SuppressWarnings("deprecation")
 public class EncryptedPrivateKeyReaderParameterizedTest
 {
 

@@ -77,8 +77,8 @@ public final class CipherFactory
 		InvalidKeyException, InvalidAlgorithmParameterException, UnsupportedEncodingException
 	{
 		return newPBECipher(
-			KeySpecFactory.newPBEKeySpec(model.getKey(), model.getSalt(),
-				model.getIterationCount()),
+			KeySpecFactory.newPBEKeySpec(KeySpecFactory.charactersOf(model.getKey()),
+				model.getSalt(), model.getIterationCount()),
 			model.getAlgorithm().getAlgorithm(), model.getSalt(), model.getIterationCount(),
 			model.getOperationMode());
 	}
@@ -182,10 +182,6 @@ public final class CipherFactory
 
 	/**
 	 * Factory method for creating a new {@link Cipher} from the given parameters
-	 * <p>
-	 * A {@link String} cannot be overwritten once it is not needed any more;
-	 * {@link #newCipher(char[], String, byte[], int, int)} takes the password as characters, which
-	 * can
 	 *
 	 * @param password
 	 *            the password
@@ -208,7 +204,11 @@ public final class CipherFactory
 	 *             if initialization of the cipher object fails
 	 * @throws InvalidAlgorithmParameterException
 	 *             if initialization of the cipher object fails
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #newCipher(char[], String, byte[], int, int)}, which takes the password as
+	 *             characters
 	 */
+	@Deprecated(since = "13.5")
 	public static Cipher newCipher(final String password, final String algorithm, final byte[] salt,
 		final int iterationCount, final int operationMode)
 		throws NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException,

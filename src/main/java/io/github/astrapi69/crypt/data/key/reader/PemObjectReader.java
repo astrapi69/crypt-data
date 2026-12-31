@@ -139,9 +139,6 @@ public final class PemObjectReader
 
 	/**
 	 * Reads the given {@link File}( in *.pem format) that contains a password protected private key
-	 * <p>
-	 * A {@link String} cannot be overwritten once it is not needed any more;
-	 * {@link #readPemPrivateKey(File, char[])} takes the password as characters, which can
 	 *
 	 * @param keyFile
 	 *            the file with the password protected private key
@@ -151,7 +148,10 @@ public final class PemObjectReader
 	 *         no key that is protected in the older format of OpenSSL
 	 * @throws IOException
 	 *             Signals that an I/O exception has occurred
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #readPemPrivateKey(File, char[])}, which takes the password as characters
 	 */
+	@Deprecated(since = "13.5")
 	public static Optional<PrivateKey> readPemPrivateKey(final @NonNull File keyFile,
 		String password) throws IOException
 	{

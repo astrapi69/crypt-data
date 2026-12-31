@@ -84,6 +84,8 @@ import io.github.astrapi69.crypt.data.key.writer.EncryptedPrivateKeyWriter;
  * method does is what its sibling with the {@link String} does, the array is left as it was given,
  * and no password at all is refused rather than read as an empty one
  */
+// the methods that take a password as text are tested for as long as they are there
+@SuppressWarnings("deprecation")
 class PasswordsAsCharactersTest
 {
 

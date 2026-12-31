@@ -57,6 +57,8 @@ import io.github.astrapi69.file.search.PathFinder;
 /**
  * The unit test class for the class {@link KeyStoreExtensions}
  */
+// the methods that take a password as text are tested for as long as they are there
+@SuppressWarnings("deprecation")
 public class KeyStoreExtensionsTest
 {
 

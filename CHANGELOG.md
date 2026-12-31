@@ -26,6 +26,12 @@ CHANGED:
   `EncryptedPrivateKeyReader`, `EncryptedPrivateKeyWriter` and the password based methods of `CipherFactory`;
   `SecretKeyFactoryExtensions.newSecretKey(char[], String)` overwrites the first and leaves its key to the caller (#191)
 
+DEPRECATED:
+
+- the 19 methods of `CipherFactory`, `EncryptedPrivateKeyReader`, `EncryptedPrivateKeyWriter`, `KeySpecFactory`,
+  `KeyStoreExtensions`, `KeyStoreFactory` and `PemObjectReader` that take a password as a `String`. Each has a
+  counterpart that takes it as `char[]`, which its note names, and works as before until the next major version (#194)
+
 FIXED:
 
 - a call that is given no password (`null`) is refused with `a password is required` also where the password is a

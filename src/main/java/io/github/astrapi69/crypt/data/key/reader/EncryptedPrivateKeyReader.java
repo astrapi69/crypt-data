@@ -110,9 +110,6 @@ public final class EncryptedPrivateKeyReader
 	/**
 	 * Reads from the given {@link File} that contains the password protected {@link KeyPair} and
 	 * returns it
-	 * <p>
-	 * A {@link String} cannot be overwritten once it is not needed any more;
-	 * {@link #getKeyPair(File, char[])} takes the password as characters, which can
 	 *
 	 * @param encryptedPrivateKeyFile
 	 *            the file that contains the password protected {@link KeyPair}
@@ -127,7 +124,10 @@ public final class EncryptedPrivateKeyReader
 	 *             is thrown if an error occurs on read the pem file
 	 * @throws PKCSException
 	 *             is thrown if an error occurs on read the key file
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #getKeyPair(File, char[])}, which takes the password as characters
 	 */
+	@Deprecated(since = "13.5")
 	public static KeyPair getKeyPair(final File encryptedPrivateKeyFile, final String password)
 		throws FileNotFoundException, IOException, PEMException, PKCSException
 	{
@@ -212,10 +212,6 @@ public final class EncryptedPrivateKeyReader
 
 	/**
 	 * Reads the given byte array that contains a password protected private key
-	 * <p>
-	 * A {@link String} cannot be overwritten once it is not needed any more;
-	 * {@link #readPasswordProtectedPrivateKey(byte[], char[], String)} takes the password as
-	 * characters, which can
 	 *
 	 * @param encryptedPrivateKeyBytes
 	 *            the password protected private key as the byte array
@@ -236,7 +232,11 @@ public final class EncryptedPrivateKeyReader
 	 *             is thrown if initialization of the cipher object fails
 	 * @throws InvalidAlgorithmParameterException
 	 *             is thrown if initialization of the cipher object fails
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #readPasswordProtectedPrivateKey(byte[], char[], String)}, which takes the
+	 *             password as characters
 	 */
+	@Deprecated(since = "13.5")
 	public static PrivateKey readPasswordProtectedPrivateKey(final byte[] encryptedPrivateKeyBytes,
 		final String password, final String algorithm)
 		throws IOException, NoSuchAlgorithmException, NoSuchPaddingException,
@@ -283,10 +283,6 @@ public final class EncryptedPrivateKeyReader
 	/**
 	 * Reads the given byte array with a password protected private key and returns the
 	 * {@link PrivateKey} object, of whatever algorithm the key inside it was made with
-	 * <p>
-	 * A {@link String} cannot be overwritten once it is not needed any more;
-	 * {@link #readPasswordProtectedPrivateKey(byte[], char[])} takes the password as characters,
-	 * which can
 	 *
 	 * @param encryptedPrivateKeyBytes
 	 *            the byte array with the password protected private key
@@ -305,7 +301,11 @@ public final class EncryptedPrivateKeyReader
 	 *             is thrown if initialization of the cipher object fails
 	 * @throws InvalidAlgorithmParameterException
 	 *             is thrown if initialization of the cipher object fails
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #readPasswordProtectedPrivateKey(byte[], char[])}, which takes the
+	 *             password as characters
 	 */
+	@Deprecated(since = "13.5")
 	public static PrivateKey readPasswordProtectedPrivateKey(final byte[] encryptedPrivateKeyBytes,
 		final String password) throws IOException, NoSuchAlgorithmException, NoSuchPaddingException,
 		InvalidKeySpecException, InvalidKeyException, InvalidAlgorithmParameterException
@@ -589,10 +589,6 @@ public final class EncryptedPrivateKeyReader
 	 * no longer declared does not compile - so taking the clause back would break the same caller a
 	 * second time, in the other direction. Narrow it only together with every known caller, in one
 	 * step, never on its own.
-	 * <p>
-	 * A {@link String} cannot be overwritten once it is not needed any more;
-	 * {@link #readPasswordProtectedPrivateKey(File, char[])} takes the password as characters,
-	 * which can
 	 *
 	 * @param encryptedPrivateKeyFile
 	 *            the file that contains the password protected private key
@@ -615,7 +611,11 @@ public final class EncryptedPrivateKeyReader
 	 *             is thrown if initialization of the cipher object fails
 	 * @throws InvalidAlgorithmParameterException
 	 *             is thrown if initialization of the cipher object fails
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #readPasswordProtectedPrivateKey(File, char[])}, which takes the password
+	 *             as characters
 	 */
+	@Deprecated(since = "13.5")
 	public static PrivateKey readPasswordProtectedPrivateKey(final File encryptedPrivateKeyFile,
 		final String password) throws OperatorCreationException, PKCSException, IOException,
 		NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeySpecException,
@@ -675,9 +675,6 @@ public final class EncryptedPrivateKeyReader
 	/**
 	 * Gets an {@link Optional} with the password protected private key from the given file. If it
 	 * does not match the optional is empty
-	 * <p>
-	 * A {@link String} cannot be overwritten once it is not needed any more;
-	 * {@link #getPrivateKey(File, char[])} takes the password as characters, which can
 	 *
 	 * @param encryptedPrivateKeyFile
 	 *            the file that contains the password protected private key
@@ -689,7 +686,10 @@ public final class EncryptedPrivateKeyReader
 	 *             is thrown if an error occurs on the operator creation
 	 * @throws PKCSException
 	 *             is thrown if an error occurs on read the key file
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #getPrivateKey(File, char[])}, which takes the password as characters
 	 */
+	@Deprecated(since = "13.5")
 	public static Optional<PrivateKey> getPrivateKey(final File encryptedPrivateKeyFile,
 		final String password) throws OperatorCreationException, PKCSException
 	{
@@ -757,10 +757,6 @@ public final class EncryptedPrivateKeyReader
 	/**
 	 * Reads from the given {@link File} that contains the password protected private key and
 	 * returns it
-	 * <p>
-	 * A {@link String} cannot be overwritten once it is not needed any more;
-	 * {@link #readPasswordProtectedPrivateKey(File, char[], String)} takes the password as
-	 * characters, which can
 	 *
 	 * @param encryptedPrivateKeyFile
 	 *            the file that contains the password protected private key
@@ -783,7 +779,11 @@ public final class EncryptedPrivateKeyReader
 	 *             is thrown if initialization of the cipher object fails
 	 * @throws PKCSException
 	 *             is thrown if an error occurs on read the key file
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #readPasswordProtectedPrivateKey(File, char[], String)}, which takes the
+	 *             password as characters
 	 */
+	@Deprecated(since = "13.5")
 	public static PrivateKey readPasswordProtectedPrivateKey(final File encryptedPrivateKeyFile,
 		final String password, final String algorithm) throws IOException, NoSuchAlgorithmException,
 		NoSuchPaddingException, InvalidKeySpecException, InvalidKeyException,

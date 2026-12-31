@@ -77,6 +77,8 @@ import io.github.astrapi69.crypt.data.model.CryptModel;
  * They are seen through a provider in front of the others, which notes every specification it is
  * given and every key it hands out, and lets the JDK's own provider make the key
  */
+// the methods that take a password as text are tested for as long as they are there
+@SuppressWarnings("deprecation")
 class TheCopyOfAPasswordIsOverwrittenTest
 {
 

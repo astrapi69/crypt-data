@@ -74,7 +74,11 @@ public final class KeyStoreFactory
 	 *             if there is an error with a certificate
 	 * @throws IOException
 	 *             Signals that an I/O exception has occurred
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #loadKeyStore(File, String, char[])}, which takes the password as
+	 *             characters
 	 */
+	@Deprecated(since = "13.5")
 	public static KeyStore loadKeyStore(final File keystoreFile, final String type,
 		final String password)
 		throws KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException
@@ -160,7 +164,11 @@ public final class KeyStoreFactory
 	 *             if the keystore file not found
 	 * @throws IOException
 	 *             Signals that an I/O exception has occurred
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #newKeyStore(File, String, char[])}, which takes the password as
+	 *             characters
 	 */
+	@Deprecated(since = "13.5")
 	public static KeyStore newKeyStore(final File keystoreFile, final String type,
 		final String password)
 		throws KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException

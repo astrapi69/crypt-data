@@ -43,6 +43,8 @@ import javax.crypto.NoSuchPaddingException;
 import io.github.astrapi69.crypt.api.algorithm.key.KeyPairGeneratorAlgorithm;
 import io.github.astrapi69.crypt.data.key.writer.EncryptedPrivateKeyWriter;
 
+// the methods that take a password as text are tested for as long as they are there
+@SuppressWarnings("deprecation")
 public class TestPrivateKeyGenerator
 {
 

@@ -68,6 +68,8 @@ import org.junit.jupiter.params.provider.MethodSource;
  * time; their encrypted part is random bytes, so a derived key ends in the report that the password
  * does not open the key
  */
+// the methods that take a password as text are tested for as long as they are there
+@SuppressWarnings("deprecation")
 class EncryptedPrivateKeyIterationCountTest
 {
 	private static final SecureRandom RANDOM = new SecureRandom();

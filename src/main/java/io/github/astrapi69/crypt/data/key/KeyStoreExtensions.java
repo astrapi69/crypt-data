@@ -53,10 +53,6 @@ public final class KeyStoreExtensions
 	/**
 	 * Add the given certificate to the given {@link KeyStore} object and stores it to the given
 	 * keystore file
-	 * <p>
-	 * A {@link String} cannot be overwritten once it is not needed any more;
-	 * {@link #addAndStoreCertificate(KeyStore, File, char[], String, Certificate)} takes the
-	 * password as characters, which can
 	 *
 	 * @param keyStore
 	 *            the keystore
@@ -78,7 +74,11 @@ public final class KeyStoreExtensions
 	 *             is thrown if the keystore file not found
 	 * @throws IOException
 	 *             Signals that an I/O exception has occurred
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #addAndStoreCertificate(KeyStore, File, char[], String, Certificate)},
+	 *             which takes the password as characters
 	 */
+	@Deprecated(since = "13.5")
 	public static void addAndStoreCertificate(final KeyStore keyStore, final File keystoreFile,
 		final String password, String alias, Certificate certificate)
 		throws KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException
@@ -270,9 +270,6 @@ public final class KeyStoreExtensions
 
 	/**
 	 * Delete the given alias from the given keystore file
-	 * <p>
-	 * A {@link String} cannot be overwritten once it is not needed any more;
-	 * {@link #deleteAlias(File, String, char[])} takes the password as characters, which can
 	 *
 	 * @param keystoreFile
 	 *            the keystore file
@@ -290,7 +287,11 @@ public final class KeyStoreExtensions
 	 *             the key store exception
 	 * @throws IOException
 	 *             Signals that an I/O exception has occurred
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #deleteAlias(File, String, char[])}, which takes the password as
+	 *             characters
 	 */
+	@Deprecated(since = "13.5")
 	public static void deleteAlias(final File keystoreFile, String alias, final String password)
 		throws NoSuchAlgorithmException, CertificateException, FileNotFoundException,
 		KeyStoreException, IOException
@@ -352,7 +353,10 @@ public final class KeyStoreExtensions
 	 *             is thrown if the keystore file not found
 	 * @throws IOException
 	 *             Signals that an I/O exception has occurred
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #store(KeyStore, File, char[])}, which takes the password as characters
 	 */
+	@Deprecated(since = "13.5")
 	public static void store(final KeyStore keyStore, final File keystoreFile,
 		final String password)
 		throws KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException

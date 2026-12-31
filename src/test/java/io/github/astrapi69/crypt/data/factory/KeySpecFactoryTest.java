@@ -44,6 +44,8 @@ import io.github.astrapi69.crypt.api.algorithm.compound.CompoundAlgorithm;
 /**
  * The unit test class for the class {@link KeySpecFactory}
  */
+// the methods that take a password as text are tested for as long as they are there
+@SuppressWarnings("deprecation")
 public class KeySpecFactoryTest
 {
 
