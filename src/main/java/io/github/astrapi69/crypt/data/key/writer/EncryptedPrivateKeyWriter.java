@@ -28,37 +28,52 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.security.AlgorithmParameters;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
 import java.security.SecureRandom;
-import java.security.spec.AlgorithmParameterSpec;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.InvalidParameterSpecException;
 import java.util.Objects;
 
 import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
-import javax.crypto.EncryptedPrivateKeyInfo;
 import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.NoSuchPaddingException;
+import javax.crypto.spec.IvParameterSpec;
+import javax.crypto.spec.PBEParameterSpec;
 
-import io.github.astrapi69.crypt.api.algorithm.compound.CompoundAlgorithm;
-import io.github.astrapi69.crypt.data.factory.AlgorithmParameterSpecFactory;
+import org.bouncycastle.asn1.ASN1Encoding;
+import org.bouncycastle.asn1.pkcs.PBES2Parameters;
+import org.bouncycastle.asn1.pkcs.PKCSObjectIdentifiers;
+import org.bouncycastle.asn1.x509.AlgorithmIdentifier;
+
 import io.github.astrapi69.crypt.data.factory.KeySpecFactory;
 import io.github.astrapi69.crypt.data.key.reader.EncryptedPrivateKeyReader;
 import io.github.astrapi69.crypt.data.secret.PasswordBasedKey;
 
 /**
  * The class {@link EncryptedPrivateKeyWriter} is a utility class for write and protect
- * {@link PrivateKey} objects with a password to files.
+ * {@link PrivateKey} objects with a password to files. What it writes is a PKCS#8 structure
+ * protected with PBES2: PBKDF2 with HMAC-SHA256 and 600000 rounds derives the key from the
+ * password, AES-256 encrypts with it. {@link EncryptedPrivateKeyReader} opens it, and what the
+ * versions up to 13.4 wrote as well
  *
  * @author Asterios Raptis
  */
 public final class EncryptedPrivateKeyWriter
 {
+
+	/** PBES2: PBKDF2 with HMAC-SHA256 derives the key, AES-256 in CBC mode encrypts with it */
+	private static final String ENCRYPTION_SCHEME = "PBEWithHmacSHA256AndAES_256";
+
+	/** What a guess at the password costs somebody who has the file */
+	private static final int ITERATION_COUNT = 600_000;
+
+	private static final int SALT_LENGTH = 16;
+
+	private static final int AES_BLOCK_LENGTH = 16;
 
 	private EncryptedPrivateKeyWriter()
 	{
@@ -313,35 +328,29 @@ public final class EncryptedPrivateKeyWriter
 		IllegalBlockSizeException, BadPaddingException, InvalidParameterSpecException, IOException
 	{
 		Objects.requireNonNull(password, "a password is required");
-		final byte[] privateKeyEncoded = privateKey.getEncoded();
-
-		final SecureRandom random = new SecureRandom();
-		final byte[] salt = new byte[8];
-		random.nextBytes(salt);
-
-		final AlgorithmParameterSpec algorithmParameterSpec = AlgorithmParameterSpecFactory
-			.newPBEParameterSpec(salt, 20);
-
-		final Cipher pbeCipher = Cipher
-			.getInstance(CompoundAlgorithm.PBE_WITH_SHA1_AND_DES_EDE.getAlgorithm());
-
-		try (PasswordBasedKey passwordBasedKey = PasswordBasedKey.of(
-			KeySpecFactory.newPBEKeySpec(password),
-			CompoundAlgorithm.PBE_WITH_SHA1_AND_DES_EDE.getAlgorithm()))
+		final Cipher cipher = Cipher.getInstance(ENCRYPTION_SCHEME);
+		try (PasswordBasedKey passwordBasedKey = PasswordBasedKey
+			.of(KeySpecFactory.newPBEKeySpec(password), ENCRYPTION_SCHEME))
 		{
-			pbeCipher.init(Cipher.ENCRYPT_MODE, passwordBasedKey.secretKey(),
-				algorithmParameterSpec);
+			cipher.init(Cipher.ENCRYPT_MODE, passwordBasedKey.secretKey(),
+				new PBEParameterSpec(randomBytes(SALT_LENGTH), ITERATION_COUNT,
+					new IvParameterSpec(randomBytes(AES_BLOCK_LENGTH))));
 		}
+		final byte[] ciphertext = cipher.doFinal(privateKey.getEncoded());
 
-		final byte[] ciphertext = pbeCipher.doFinal(privateKeyEncoded);
+		// the JDK writes the parameters, but not the structure around them: its own class for that
+		// does not know the scheme by its name
+		return new org.bouncycastle.asn1.pkcs.EncryptedPrivateKeyInfo(
+			new AlgorithmIdentifier(PKCSObjectIdentifiers.id_PBES2,
+				PBES2Parameters.getInstance(cipher.getParameters().getEncoded())),
+			ciphertext).getEncoded(ASN1Encoding.DER);
+	}
 
-		final AlgorithmParameters algorithmParameters = AlgorithmParameters
-			.getInstance(CompoundAlgorithm.PBE_WITH_SHA1_AND_DES_EDE.getAlgorithm());
-		algorithmParameters.init(algorithmParameterSpec);
-		final EncryptedPrivateKeyInfo encinfo = new EncryptedPrivateKeyInfo(algorithmParameters,
-			ciphertext);
-
-		return encinfo.getEncoded();
+	private static byte[] randomBytes(final int length)
+	{
+		final byte[] bytes = new byte[length];
+		new SecureRandom().nextBytes(bytes);
+		return bytes;
 	}
 
 	/**
