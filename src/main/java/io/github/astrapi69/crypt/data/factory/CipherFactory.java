@@ -186,6 +186,10 @@ public final class CipherFactory
 
 	/**
 	 * Factory method for creating a new {@link Cipher} from the given parameters
+	 * <p>
+	 * A {@link String} cannot be overwritten once it is not needed any more;
+	 * {@link #newCipher(char[], String, byte[], int, int)} takes the password as characters, which
+	 * can
 	 *
 	 * @param password
 	 *            the password
@@ -214,7 +218,74 @@ public final class CipherFactory
 		throws NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException,
 		InvalidKeyException, InvalidAlgorithmParameterException
 	{
-		final KeySpec keySpec = KeySpecFactory.newPBEKeySpec(password, salt, iterationCount);
+		return newPBECipher(KeySpecFactory.newPBEKeySpec(password, salt, iterationCount), algorithm,
+			salt, iterationCount, operationMode);
+	}
+
+	/**
+	 * Factory method for creating a new {@link Cipher} from the given parameters
+	 *
+	 * @param password
+	 *            the password, which is left as it is given
+	 * @param algorithm
+	 *            the algorithm
+	 * @param salt
+	 *            the salt
+	 * @param iterationCount
+	 *            the iteration count
+	 * @param operationMode
+	 *            the operation mode for the new cipher object
+	 * @return the cipher
+	 * @throws NoSuchAlgorithmException
+	 *             if instantiation of the SecretKeyFactory object fails
+	 * @throws InvalidKeySpecException
+	 *             if generation of the SecretKey object fails
+	 * @throws NoSuchPaddingException
+	 *             if instantiation of the cipher object fails
+	 * @throws InvalidKeyException
+	 *             if initialization of the cipher object fails
+	 * @throws InvalidAlgorithmParameterException
+	 *             if initialization of the cipher object fails
+	 */
+	public static Cipher newCipher(final char[] password, final String algorithm, final byte[] salt,
+		final int iterationCount, final int operationMode)
+		throws NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException,
+		InvalidKeyException, InvalidAlgorithmParameterException
+	{
+		return newPBECipher(KeySpecFactory.newPBEKeySpec(password, salt, iterationCount), algorithm,
+			salt, iterationCount, operationMode);
+	}
+
+	/**
+	 * Creates a new password based {@link Cipher} from the key specification of a password
+	 *
+	 * @param keySpec
+	 *            the key specification of the password
+	 * @param algorithm
+	 *            the algorithm
+	 * @param salt
+	 *            the salt
+	 * @param iterationCount
+	 *            the iteration count
+	 * @param operationMode
+	 *            the operation mode for the new cipher object
+	 * @return the cipher
+	 * @throws NoSuchAlgorithmException
+	 *             if instantiation of the SecretKeyFactory object fails
+	 * @throws InvalidKeySpecException
+	 *             if generation of the SecretKey object fails
+	 * @throws NoSuchPaddingException
+	 *             if instantiation of the cipher object fails
+	 * @throws InvalidKeyException
+	 *             if initialization of the cipher object fails
+	 * @throws InvalidAlgorithmParameterException
+	 *             if initialization of the cipher object fails
+	 */
+	private static Cipher newPBECipher(final KeySpec keySpec, final String algorithm,
+		final byte[] salt, final int iterationCount, final int operationMode)
+		throws NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException,
+		InvalidKeyException, InvalidAlgorithmParameterException
+	{
 		final SecretKeyFactory factory = SecretKeyFactoryExtensions.newSecretKeyFactory(algorithm);
 		final SecretKey key = factory.generateSecret(keySpec);
 		final AlgorithmParameterSpec paramSpec = AlgorithmParameterSpecFactory

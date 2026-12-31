@@ -58,7 +58,7 @@ public class KeySpecFactoryTest
 		actual = KeySpecFactory.newPBEKeySpec(CompoundAlgorithm.PASSWORD);
 		assertNotNull(actual);
 
-		actual = KeySpecFactory.newPBEKeySpec(null);
+		actual = KeySpecFactory.newPBEKeySpec((String)null);
 		assertNotNull(actual);
 	}
 
@@ -74,7 +74,7 @@ public class KeySpecFactoryTest
 			CompoundAlgorithm.ITERATIONCOUNT);
 		assertNotNull(actual);
 
-		actual = KeySpecFactory.newPBEKeySpec(null, CompoundAlgorithm.SALT,
+		actual = KeySpecFactory.newPBEKeySpec((String)null, CompoundAlgorithm.SALT,
 			CompoundAlgorithm.ITERATIONCOUNT);
 		assertNotNull(actual);
 	}
