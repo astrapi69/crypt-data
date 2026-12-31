@@ -7,6 +7,9 @@ Version 13.5-SNAPSHOT
 CHANGED:
 
 - the javadoc jar holds no web fonts any more, which made it about 4 MB larger; the pages use the fonts of the system
+- the text of a `KeyStoreInfo` and of its builder (`toString()`) names the file and the type of the key store and leaves
+  the password out. It ends up in log files and error messages; whoever needs the password calls
+  `getKeystorePassword()` as before (#188)
 
 FIXED:
 

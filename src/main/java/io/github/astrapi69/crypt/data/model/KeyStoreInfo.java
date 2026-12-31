@@ -183,11 +183,17 @@ public class KeyStoreInfo
 		 */
 		public abstract C build();
 
+		/**
+		 * Returns the file and the type of the key store as text; the password is left out, since
+		 * such a text ends up in log files and error messages
+		 *
+		 * @return the text without the password
+		 */
 		@Override
 		public String toString()
 		{
 			return "KeyStoreInfo.KeyStoreInfoBuilder(fileInfo=" + this.fileInfo + ", type="
-				+ this.type + ", keystorePassword=" + Arrays.toString(this.keystorePassword) + ")";
+				+ this.type + ")";
 		}
 	}
 
@@ -313,10 +319,15 @@ public class KeyStoreInfo
 		return other instanceof KeyStoreInfo;
 	}
 
+	/**
+	 * Returns the file and the type of the key store as text; the password is left out, since such
+	 * a text ends up in log files and error messages
+	 *
+	 * @return the text without the password
+	 */
 	@Override
 	public String toString()
 	{
-		return "KeyStoreInfo(fileInfo=" + this.getFileInfo() + ", type=" + this.getType()
-			+ ", keystorePassword=" + Arrays.toString(this.getKeystorePassword()) + ")";
+		return "KeyStoreInfo(fileInfo=" + this.getFileInfo() + ", type=" + this.getType() + ")";
 	}
 }
