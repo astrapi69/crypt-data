@@ -27,10 +27,8 @@ package io.github.astrapi69.crypt.data.factory;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
@@ -206,10 +204,7 @@ public final class KeyStoreFactory
 		// initialize keystore
 		keyStore.load(null, password);
 		// store to new file
-		try (OutputStream out = new FileOutputStream(keystoreFile))
-		{
-			keyStore.store(out, password);
-		}
+		KeyStoreExtensions.store(keyStore, keystoreFile, password);
 		return keyStore;
 	}
 

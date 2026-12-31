@@ -24,8 +24,8 @@
  */
 package io.github.astrapi69.crypt.data.key.writer;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.security.AlgorithmParameters;
@@ -143,9 +143,10 @@ public final class EncryptedPrivateKeyWriter
 		NoSuchPaddingException, InvalidKeyException, InvalidAlgorithmParameterException,
 		IllegalBlockSizeException, BadPaddingException, InvalidParameterSpecException, IOException
 	{
-		// asked before the file is opened, which empties it
 		Objects.requireNonNull(password, "a password is required");
-		encryptPrivateKeyWithPassword(privateKey, new FileOutputStream(file), password);
+		ByteArrayOutputStream encrypted = new ByteArrayOutputStream();
+		encryptPrivateKeyWithPassword(privateKey, encrypted, password);
+		KeyWriter.writeWhole(encrypted, file);
 	}
 
 	/**

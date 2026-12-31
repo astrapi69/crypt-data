@@ -38,6 +38,10 @@ FIXED:
   `String`: `KeySpecFactory.newPBEKeySpec`, the password based `CipherFactory.newCipher` methods and
   `EncryptedPrivateKeyReader.readPasswordProtectedPrivateKey`. A fixed word took its place, so that a missing password
   went unnoticed (#193)
+- a key, a certificate or a key store that cannot be written leaves the file that is there as it was. The file was opened
+  first, which empties it, and its new content made after that: `PrivateKeyWriter`, `EncryptedPrivateKeyWriter`,
+  `PublicKeyWriter`, `CertificateWriter`, `KeyStoreExtensions.store` and `KeyStoreFactory.newKeyStore`. A disk that is
+  full while the file is written still leaves a part of it (#195)
 - `KeyStoreExtensions.deleteAlias(File, String, String)` works for a JCEKS key store: it opened every file as JKS and
   ended there with `Invalid keystore format`. The type is now read from the file itself (#186)
 - `KeyStoreFactory.newKeyStore` and `KeyStoreFactory.loadKeyStore` close the file of the key store. It stayed open until
