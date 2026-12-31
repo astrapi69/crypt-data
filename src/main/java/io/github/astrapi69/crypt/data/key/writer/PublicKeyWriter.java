@@ -24,8 +24,8 @@
  */
 package io.github.astrapi69.crypt.data.key.writer;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.security.PublicKey;
@@ -55,7 +55,9 @@ public final class PublicKeyWriter
 	public static void write(final PublicKey publicKey, final File file) throws IOException
 	{
 		Objects.requireNonNull(file);
-		write(publicKey, new FileOutputStream(file));
+		ByteArrayOutputStream encoded = new ByteArrayOutputStream();
+		write(publicKey, encoded);
+		KeyWriter.writeWhole(encoded, file);
 	}
 
 	/**

@@ -24,6 +24,7 @@
  */
 package io.github.astrapi69.crypt.data.key;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
@@ -388,9 +389,13 @@ public final class KeyStoreExtensions
 		final char[] password)
 		throws KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException
 	{
+		// opening the file empties it, so what is written comes first: a key store that cannot be
+		// stored leaves the file as it was
+		ByteArrayOutputStream stored = new ByteArrayOutputStream();
+		keyStore.store(stored, password);
 		try (FileOutputStream fos = new FileOutputStream(keystoreFile))
 		{
-			keyStore.store(fos, password);
+			stored.writeTo(fos);
 		}
 	}
 }
