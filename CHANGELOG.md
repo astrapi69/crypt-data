@@ -23,6 +23,8 @@ FIXED:
 
 - `KeyStoreExtensions.deleteAlias(File, String, String)` works for a JCEKS key store: it opened every file as JKS and
   ended there with `Invalid keystore format`. The type is now read from the file itself (#186)
+- `KeyStoreFactory.newKeyStore` and `KeyStoreFactory.loadKeyStore` close the file of the key store. It stayed open until
+  the garbage collector got to it, and on Windows an open file can neither be replaced nor deleted (#190)
 
 Version 13.4
 -------------

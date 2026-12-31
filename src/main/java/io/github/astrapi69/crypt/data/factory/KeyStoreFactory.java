@@ -29,6 +29,7 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
@@ -131,7 +132,10 @@ public final class KeyStoreFactory
 		throws KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException
 	{
 		final KeyStore keyStore = KeyStore.getInstance(type);
-		keyStore.load(new FileInputStream(keystoreFile), password);
+		try (InputStream in = new FileInputStream(keystoreFile))
+		{
+			keyStore.load(in, password);
+		}
 		return keyStore;
 	}
 
@@ -193,10 +197,11 @@ public final class KeyStoreFactory
 		final KeyStore keyStore = KeyStore.getInstance(type);
 		// initialize keystore
 		keyStore.load(null, password);
-		// get output stream
-		OutputStream out = new FileOutputStream(keystoreFile);
 		// store to new file
-		keyStore.store(out, password);
+		try (OutputStream out = new FileOutputStream(keystoreFile))
+		{
+			keyStore.store(out, password);
+		}
 		return keyStore;
 	}
 
