@@ -28,6 +28,10 @@ CHANGED:
 
 FIXED:
 
+- a call that is given no password (`null`) is refused with `a password is required` also where the password is a
+  `String`: `KeySpecFactory.newPBEKeySpec`, the password based `CipherFactory.newCipher` methods and
+  `EncryptedPrivateKeyReader.readPasswordProtectedPrivateKey`. A fixed word took its place, so that a missing password
+  went unnoticed (#193)
 - `KeyStoreExtensions.deleteAlias(File, String, String)` works for a JCEKS key store: it opened every file as JKS and
   ended there with `Invalid keystore format`. The type is now read from the file itself (#186)
 - `KeyStoreFactory.newKeyStore` and `KeyStoreFactory.loadKeyStore` close the file of the key store. It stayed open until
