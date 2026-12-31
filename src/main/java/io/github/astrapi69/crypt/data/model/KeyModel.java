@@ -150,11 +150,17 @@ public class KeyModel
 		 */
 		public abstract C build();
 
+		/**
+		 * Returns the type and the algorithm of the key as text; the key is left out, since such a
+		 * text ends up in log files and error messages
+		 *
+		 * @return the text without the key
+		 */
 		@Override
 		public String toString()
 		{
-			return "KeyModel.KeyModelBuilder(keyType=" + this.keyType + ", encoded="
-				+ Arrays.toString(this.encoded) + ", algorithm=" + this.algorithm + ")";
+			return "KeyModel.KeyModelBuilder(keyType=" + this.keyType + ", algorithm="
+				+ this.algorithm + ")";
 		}
 	}
 
@@ -280,10 +286,15 @@ public class KeyModel
 		return other instanceof KeyModel;
 	}
 
+	/**
+	 * Returns the type and the algorithm of the key as text; the key is left out, since such a text
+	 * ends up in log files and error messages
+	 *
+	 * @return the text without the key
+	 */
 	@Override
 	public String toString()
 	{
-		return "KeyModel(keyType=" + this.getKeyType() + ", encoded="
-			+ Arrays.toString(this.getEncoded()) + ", algorithm=" + this.getAlgorithm() + ")";
+		return "KeyModel(keyType=" + this.getKeyType() + ", algorithm=" + this.getAlgorithm() + ")";
 	}
 }

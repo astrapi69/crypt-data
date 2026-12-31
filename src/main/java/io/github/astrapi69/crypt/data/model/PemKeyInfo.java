@@ -147,11 +147,17 @@ public class PemKeyInfo
 		 */
 		public abstract C build();
 
+		/**
+		 * Returns the type and the algorithm of the key as text; the key is left out, since such a
+		 * text ends up in log files and error messages
+		 *
+		 * @return the text without the key
+		 */
 		@Override
 		public String toString()
 		{
-			return "PemKeyInfo.PemKeyInfoBuilder(keyType=" + this.keyType + ", pemEncoded="
-				+ this.pemEncoded + ", algorithm=" + this.algorithm + ")";
+			return "PemKeyInfo.PemKeyInfoBuilder(keyType=" + this.keyType + ", algorithm="
+				+ this.algorithm + ")";
 		}
 	}
 
@@ -277,10 +283,16 @@ public class PemKeyInfo
 		return other instanceof PemKeyInfo;
 	}
 
+	/**
+	 * Returns the type and the algorithm of the key as text; the key is left out, since such a text
+	 * ends up in log files and error messages
+	 *
+	 * @return the text without the key
+	 */
 	@Override
 	public String toString()
 	{
-		return "PemKeyInfo(keyType=" + this.getKeyType() + ", pemEncoded=" + this.getPemEncoded()
-			+ ", algorithm=" + this.getAlgorithm() + ")";
+		return "PemKeyInfo(keyType=" + this.getKeyType() + ", algorithm=" + this.getAlgorithm()
+			+ ")";
 	}
 }

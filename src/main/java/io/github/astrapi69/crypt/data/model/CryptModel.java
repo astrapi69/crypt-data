@@ -335,14 +335,19 @@ public class CryptModel<C, K, T> implements Serializable
 		 */
 		public abstract C2 build();
 
+		/**
+		 * Returns how the cipher is set up as text; the key, which can be a password, and the salt
+		 * are left out, since such a text ends up in log files and error messages
+		 *
+		 * @return the text without the key and the salt
+		 */
 		@Override
 		public String toString()
 		{
 			return "CryptModel.CryptModelBuilder(algorithm=" + this.algorithm + ", cipher="
 				+ this.cipher + ", decorators=" + this.decorators + ", initialized="
-				+ this.initialized + ", iterationCount=" + this.iterationCount + ", key=" + this.key
-				+ ", operationMode=" + this.operationMode + ", salt=" + Arrays.toString(this.salt)
-				+ ")";
+				+ this.initialized + ", iterationCount=" + this.iterationCount + ", operationMode="
+				+ this.operationMode + ")";
 		}
 	}
 
@@ -633,14 +638,19 @@ public class CryptModel<C, K, T> implements Serializable
 		return other instanceof CryptModel;
 	}
 
+	/**
+	 * Returns how the cipher is set up as text; the key, which can be a password, and the salt are
+	 * left out, since such a text ends up in log files and error messages
+	 *
+	 * @return the text without the key and the salt
+	 */
 	@Override
 	public String toString()
 	{
 		return "CryptModel(algorithm=" + this.getAlgorithm() + ", cipher=" + this.getCipher()
 			+ ", decorators=" + this.getDecorators() + ", initialized=" + this.isInitialized()
-			+ ", iterationCount=" + this.getIterationCount() + ", key=" + this.getKey()
-			+ ", operationMode=" + this.getOperationMode() + ", salt="
-			+ Arrays.toString(this.getSalt()) + ")";
+			+ ", iterationCount=" + this.getIterationCount() + ", operationMode="
+			+ this.getOperationMode() + ")";
 	}
 
 	/**

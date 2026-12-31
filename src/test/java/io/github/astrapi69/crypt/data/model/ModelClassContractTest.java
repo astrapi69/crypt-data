@@ -103,9 +103,11 @@ class ModelClassContractTest
 			Set.of("issuer", "serial", "validity", "subject", "signatureAlgorithm")),
 		Map.entry(X509CertificateV3Info.class, Set.of("certificateV1Info")));
 
-	/** The fields {@code toString} leaves out, since their value is a password */
-	private static final Map<Class<?>, Set<String>> LEFT_OUT_OF_THE_TEXT = Map
-		.of(KeyStoreInfo.class, Set.of("keystorePassword"));
+	/** The fields {@code toString} leaves out, since their value is a password or a key */
+	private static final Map<Class<?>, Set<String>> LEFT_OUT_OF_THE_TEXT = Map.of(
+		KeyStoreInfo.class, Set.of("keystorePassword"), KeyInfo.class, Set.of("encoded"),
+		KeyModel.class, Set.of("encoded"), PemKeyInfo.class, Set.of("pemEncoded"),
+		PemKeyModel.class, Set.of("pemEncoded"), CryptModel.class, Set.of("key", "salt"));
 
 	/**
 	 * For each class, an instance of a subclass with the same values whose {@code canEqual} says
@@ -387,7 +389,7 @@ class ModelClassContractTest
 
 	@ParameterizedTest(name = "{0}")
 	@MethodSource("modelClasses")
-	@DisplayName("toString of the object and of its builder names every field but a password")
+	@DisplayName("toString of the object and of its builder names every field but a password or a key")
 	void toString_namesEveryField(final String name, final Class<?> type) throws Exception
 	{
 		Object builder = builderOf(type, 0, Map.of());
