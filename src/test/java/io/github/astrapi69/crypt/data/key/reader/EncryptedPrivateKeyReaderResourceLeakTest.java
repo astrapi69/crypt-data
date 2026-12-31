@@ -30,18 +30,17 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.Security;
-import java.util.List;
-import java.util.stream.Stream;
 
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
+import io.github.astrapi69.crypt.data.OpenDescriptors;
 
 /**
  * Regression test for the file descriptor leak in
@@ -68,9 +67,6 @@ class EncryptedPrivateKeyReaderResourceLeakTest
 		-----END CERTIFICATE-----
 		""";
 
-	/** The directory the running process exposes its open file descriptors under, on Linux */
-	private static final Path PROC_SELF_FD = Path.of("/proc/self/fd");
-
 	@BeforeEach
 	void registerBouncyCastle()
 	{
@@ -84,8 +80,8 @@ class EncryptedPrivateKeyReaderResourceLeakTest
 	void aFailedReadOfAMalformedPemFileLeavesNoOpenDescriptorForThatFile(@TempDir File temporaryDir)
 		throws IOException
 	{
-		assumeTrue(Files.isDirectory(PROC_SELF_FD),
-			"this check reads " + PROC_SELF_FD + ", which only exists on Linux");
+		assumeTrue(OpenDescriptors.canBeCounted(),
+			"this check reads /proc/self/fd, which only exists on Linux");
 
 		File malformedPemFile = new File(temporaryDir, "malformed.pem");
 		Files.writeString(malformedPemFile.toPath(), MALFORMED_PEM, StandardCharsets.UTF_8);
@@ -95,49 +91,8 @@ class EncryptedPrivateKeyReaderResourceLeakTest
 			() -> EncryptedPrivateKeyReader.getKeyPair(malformedPemFile, "secret"),
 			"a malformed PEM body must surface as an IOException");
 
-		assertEquals(0, openDescriptorsFor(malformedPemPath),
+		assertEquals(0, OpenDescriptors.openDescriptorsFor(malformedPemPath),
 			"the parser must be closed on the exception path as well, but the process still holds "
 				+ "an open descriptor for " + malformedPemPath);
-	}
-
-	/**
-	 * Counts the descriptors this process currently has open on the given file.
-	 *
-	 * @param file
-	 *            the resolved real path of the file to look for
-	 * @return the number of open descriptors pointing at that file
-	 * @throws IOException
-	 *             if the descriptor directory cannot be listed
-	 */
-	private static long openDescriptorsFor(final Path file) throws IOException
-	{
-		try (Stream<Path> descriptors = Files.list(PROC_SELF_FD))
-		{
-			List<Path> targets = descriptors
-				.map(EncryptedPrivateKeyReaderResourceLeakTest::linkTarget)
-				.filter(target -> target != null).toList();
-			return targets.stream().filter(file::equals).count();
-		}
-	}
-
-	/**
-	 * Resolves one entry of the descriptor directory to the file it points at. Descriptors come and
-	 * go while the directory is being listed, so an entry that has already vanished is reported as
-	 * no target rather than failing the whole scan.
-	 *
-	 * @param descriptor
-	 *            the entry below {@code /proc/self/fd}
-	 * @return the file the descriptor points at, or null if it cannot be resolved
-	 */
-	private static Path linkTarget(final Path descriptor)
-	{
-		try
-		{
-			return Files.readSymbolicLink(descriptor);
-		}
-		catch (final IOException | UncheckedIOException vanished)
-		{
-			return null;
-		}
 	}
 }
