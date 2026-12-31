@@ -31,7 +31,6 @@ import java.io.OutputStream;
 import java.security.AlgorithmParameters;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
-import java.security.Key;
 import java.security.KeyFactory;
 import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
@@ -47,14 +46,12 @@ import javax.crypto.Cipher;
 import javax.crypto.EncryptedPrivateKeyInfo;
 import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.NoSuchPaddingException;
-import javax.crypto.SecretKey;
-import javax.crypto.SecretKeyFactory;
-import javax.crypto.spec.PBEKeySpec;
 
 import io.github.astrapi69.crypt.api.algorithm.compound.CompoundAlgorithm;
 import io.github.astrapi69.crypt.api.algorithm.key.KeyPairGeneratorAlgorithm;
 import io.github.astrapi69.crypt.data.factory.AlgorithmParameterSpecFactory;
-import io.github.astrapi69.crypt.data.factory.SecretKeyFactoryExtensions;
+import io.github.astrapi69.crypt.data.factory.KeySpecFactory;
+import io.github.astrapi69.crypt.data.secret.PasswordBasedKey;
 
 /**
  * The class {@link EncryptedPrivateKeyWriter} is a utility class for write and protect
@@ -326,13 +323,16 @@ public final class EncryptedPrivateKeyWriter
 		final AlgorithmParameterSpec algorithmParameterSpec = AlgorithmParameterSpecFactory
 			.newPBEParameterSpec(salt, 20);
 
-		final SecretKey secretKey = SecretKeyFactoryExtensions.newSecretKey(password,
-			CompoundAlgorithm.PBE_WITH_SHA1_AND_DES_EDE.getAlgorithm());
-
 		final Cipher pbeCipher = Cipher
 			.getInstance(CompoundAlgorithm.PBE_WITH_SHA1_AND_DES_EDE.getAlgorithm());
 
-		pbeCipher.init(Cipher.ENCRYPT_MODE, secretKey, algorithmParameterSpec);
+		try (PasswordBasedKey passwordBasedKey = PasswordBasedKey.of(
+			KeySpecFactory.newPBEKeySpec(password),
+			CompoundAlgorithm.PBE_WITH_SHA1_AND_DES_EDE.getAlgorithm()))
+		{
+			pbeCipher.init(Cipher.ENCRYPT_MODE, passwordBasedKey.secretKey(),
+				algorithmParameterSpec);
+		}
 
 		final byte[] ciphertext = pbeCipher.doFinal(privateKeyEncoded);
 
@@ -411,11 +411,12 @@ public final class EncryptedPrivateKeyWriter
 			derEncodedPkcs8byteArray);
 
 		Cipher cipher = Cipher.getInstance(encryptPKInfo.getAlgName());
-		PBEKeySpec pbeKeySpec = new PBEKeySpec(password);
-		SecretKeyFactory secFac = SecretKeyFactory.getInstance(encryptPKInfo.getAlgName());
-		Key pbeKey = secFac.generateSecret(pbeKeySpec);
-		AlgorithmParameters algParams = encryptPKInfo.getAlgParameters();
-		cipher.init(Cipher.DECRYPT_MODE, pbeKey, algParams);
+		try (PasswordBasedKey passwordBasedKey = PasswordBasedKey
+			.of(KeySpecFactory.newPBEKeySpec(password), encryptPKInfo.getAlgName()))
+		{
+			cipher.init(Cipher.DECRYPT_MODE, passwordBasedKey.secretKey(),
+				encryptPKInfo.getAlgParameters());
+		}
 		KeySpec pkcs8KeySpec = encryptPKInfo.getKeySpec(cipher);
 		KeyFactory kf = KeyFactory.getInstance(KeyPairGeneratorAlgorithm.RSA.getAlgorithm());
 		return kf.generatePrivate(pkcs8KeySpec);
