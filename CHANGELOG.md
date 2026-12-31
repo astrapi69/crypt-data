@@ -17,6 +17,9 @@ CHANGED:
 - the text of a `KeyStoreInfo` and of its builder (`toString()`) names the file and the type of the key store and leaves
   the password out. It ends up in log files and error messages; whoever needs the password calls
   `getKeystorePassword()` as before (#188)
+- the texts of `KeyInfo`, `KeyModel`, `PemKeyInfo` and `PemKeyModel` and of their builders name the type and the
+  algorithm of the key and leave the key out, and so do the models that hold a `KeyInfo`. The text of a `CryptModel`
+  leaves out the key, which can be a password, and the salt. The getters return them as before (#192)
 - `KeyStoreExtensions.addAndStorePrivateKey` makes no `String` of the password it is given as `char[]` (#189)
 - the copies of a password that are made on the way to a cipher are overwritten: the one in the key specification once
   the key is derived, the one in the derived key once the cipher is initialised. This holds for

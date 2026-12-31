@@ -148,11 +148,17 @@ public class KeyInfo
 		 */
 		public abstract C build();
 
+		/**
+		 * Returns the type and the algorithm of the key as text; the key is left out, since such a
+		 * text ends up in log files and error messages
+		 *
+		 * @return the text without the key
+		 */
 		@Override
 		public String toString()
 		{
-			return "KeyInfo.KeyInfoBuilder(keyType=" + this.keyType + ", encoded="
-				+ Arrays.toString(this.encoded) + ", algorithm=" + this.algorithm + ")";
+			return "KeyInfo.KeyInfoBuilder(keyType=" + this.keyType + ", algorithm="
+				+ this.algorithm + ")";
 		}
 	}
 
@@ -278,11 +284,16 @@ public class KeyInfo
 		return other instanceof KeyInfo;
 	}
 
+	/**
+	 * Returns the type and the algorithm of the key as text; the key is left out, since such a text
+	 * ends up in log files and error messages
+	 *
+	 * @return the text without the key
+	 */
 	@Override
 	public String toString()
 	{
-		return "KeyInfo(keyType=" + this.getKeyType() + ", encoded="
-			+ Arrays.toString(this.getEncoded()) + ", algorithm=" + this.getAlgorithm() + ")";
+		return "KeyInfo(keyType=" + this.getKeyType() + ", algorithm=" + this.getAlgorithm() + ")";
 	}
 
 	/**
