@@ -25,6 +25,10 @@ CHANGED:
   the key is derived, the one in the derived key once the cipher is initialised. This holds for
   `EncryptedPrivateKeyReader`, `EncryptedPrivateKeyWriter` and the password based methods of `CipherFactory`;
   `SecretKeyFactoryExtensions.newSecretKey(char[], String)` overwrites the first and leaves its key to the caller (#191)
+- `EncryptedPrivateKeyWriter` protects a private key with PBES2: PBKDF2 with HMAC-SHA256 and 600,000 rounds derives the
+  key from the password, AES-256 encrypts with it. A file written before is read as before and keeps the protection it
+  was written with until its key is written again. A program that is to read a new file has to know PBES2, as OpenSSL
+  does (#197)
 
 DEPRECATED:
 

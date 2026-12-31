@@ -253,10 +253,10 @@ class TheCopyOfAPasswordIsOverwrittenTest
 		NotingProvider()
 		{
 			super("Noting", "1", "notes the key specifications it is given and the keys it makes");
-			for (CompoundAlgorithm algorithm : List.of(CompoundAlgorithm.PBE_WITH_MD5_AND_DES,
-				CompoundAlgorithm.PBE_WITH_SHA1_AND_DES_EDE))
+			for (String algorithm : List.of(CompoundAlgorithm.PBE_WITH_MD5_AND_DES.getAlgorithm(),
+				"PBEWithHmacSHA256AndAES_256"))
 			{
-				putService(new NotingService(this, algorithm.getAlgorithm()));
+				putService(new NotingService(this, algorithm));
 			}
 		}
 	}
