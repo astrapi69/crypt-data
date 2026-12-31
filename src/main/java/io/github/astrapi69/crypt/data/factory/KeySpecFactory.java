@@ -35,8 +35,6 @@ import javax.crypto.spec.DESedeKeySpec;
 import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
 
-import io.github.astrapi69.crypt.api.algorithm.compound.CompoundAlgorithm;
-
 /**
  * The factory class {@link KeySpecFactory} holds methods for creating {@link KeySpec} objects
  */
@@ -48,19 +46,18 @@ public final class KeySpecFactory
 	}
 
 	/**
-	 * Factory method for creating a new {@link PBEKeySpec} from the given private key
+	 * Factory method for creating a new {@link PBEKeySpec} from the given password
+	 * <p>
+	 * A {@link String} cannot be overwritten once it is not needed any more;
+	 * {@link #newPBEKeySpec(char[])} takes the password as characters, which can
 	 *
-	 * @param privateKey
-	 *            the private key
-	 * @return the new {@link PBEKeySpec} from the given private key
+	 * @param password
+	 *            the password, never null
+	 * @return the new {@link PBEKeySpec} from the given password
 	 */
-	public static KeySpec newPBEKeySpec(final String privateKey)
+	public static KeySpec newPBEKeySpec(final String password)
 	{
-		if (privateKey == null)
-		{
-			return new PBEKeySpec(CompoundAlgorithm.PASSWORD.toCharArray());
-		}
-		return new PBEKeySpec(privateKey.toCharArray());
+		return newPBEKeySpec(charactersOf(password));
 	}
 
 	/**
@@ -78,9 +75,12 @@ public final class KeySpecFactory
 	/**
 	 * Factory method for creating a new {@link PBEKeySpec} from the given password, salt and the
 	 * iteration count
+	 * <p>
+	 * A {@link String} cannot be overwritten once it is not needed any more;
+	 * {@link #newPBEKeySpec(char[], byte[], int)} takes the password as characters, which can
 	 *
 	 * @param password
-	 *            the password
+	 *            the password, never null
 	 * @param salt
 	 *            the salt
 	 * @param iterationCount
@@ -90,11 +90,7 @@ public final class KeySpecFactory
 	public static KeySpec newPBEKeySpec(final String password, final byte[] salt,
 		final int iterationCount)
 	{
-		if (password == null)
-		{
-			return new PBEKeySpec(CompoundAlgorithm.PASSWORD.toCharArray(), salt, iterationCount);
-		}
-		return new PBEKeySpec(password.toCharArray(), salt, iterationCount);
+		return newPBEKeySpec(charactersOf(password), salt, iterationCount);
 	}
 
 	/**
@@ -114,6 +110,11 @@ public final class KeySpecFactory
 	{
 		return new PBEKeySpec(Objects.requireNonNull(password, "a password is required"), salt,
 			iterationCount);
+	}
+
+	private static char[] charactersOf(final String password)
+	{
+		return Objects.requireNonNull(password, "a password is required").toCharArray();
 	}
 
 	/**
