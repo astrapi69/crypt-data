@@ -31,14 +31,12 @@ import java.io.OutputStream;
 import java.security.AlgorithmParameters;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
-import java.security.KeyFactory;
 import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
 import java.security.SecureRandom;
 import java.security.spec.AlgorithmParameterSpec;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.InvalidParameterSpecException;
-import java.security.spec.KeySpec;
 import java.util.Objects;
 
 import javax.crypto.BadPaddingException;
@@ -48,9 +46,9 @@ import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.NoSuchPaddingException;
 
 import io.github.astrapi69.crypt.api.algorithm.compound.CompoundAlgorithm;
-import io.github.astrapi69.crypt.api.algorithm.key.KeyPairGeneratorAlgorithm;
 import io.github.astrapi69.crypt.data.factory.AlgorithmParameterSpecFactory;
 import io.github.astrapi69.crypt.data.factory.KeySpecFactory;
+import io.github.astrapi69.crypt.data.key.reader.EncryptedPrivateKeyReader;
 import io.github.astrapi69.crypt.data.secret.PasswordBasedKey;
 
 /**
@@ -408,19 +406,8 @@ public final class EncryptedPrivateKeyWriter
 		InvalidKeySpecException, InvalidAlgorithmParameterException, InvalidKeyException
 	{
 		Objects.requireNonNull(password, "a password is required");
-		EncryptedPrivateKeyInfo encryptPKInfo = new EncryptedPrivateKeyInfo(
-			derEncodedPkcs8byteArray);
-
-		Cipher cipher = Cipher.getInstance(encryptPKInfo.getAlgName());
-		try (PasswordBasedKey passwordBasedKey = PasswordBasedKey
-			.of(KeySpecFactory.newPBEKeySpec(password), encryptPKInfo.getAlgName()))
-		{
-			cipher.init(Cipher.DECRYPT_MODE, passwordBasedKey.secretKey(),
-				encryptPKInfo.getAlgParameters());
-		}
-		KeySpec pkcs8KeySpec = encryptPKInfo.getKeySpec(cipher);
-		KeyFactory kf = KeyFactory.getInstance(KeyPairGeneratorAlgorithm.RSA.getAlgorithm());
-		return kf.generatePrivate(pkcs8KeySpec);
+		return EncryptedPrivateKeyReader.readPasswordProtectedPrivateKey(derEncodedPkcs8byteArray,
+			password);
 	}
 
 }

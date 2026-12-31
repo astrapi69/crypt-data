@@ -36,6 +36,7 @@ import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
+import java.security.Security;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.KeySpec;
 import java.security.spec.PKCS8EncodedKeySpec;
@@ -380,7 +381,7 @@ public final class EncryptedPrivateKeyReader
 			// what comes out of the decryption is a pkcs#8 structure, which names its own
 			// algorithm. It used to be guessed at instead, from a list of four that left out the
 			// edwards and montgomery families (issue #24)
-			return new JcaPEMKeyConverter().setProvider(SecurityProvider.BC.name())
+			return newKeyConverter()
 				.getPrivateKey(PrivateKeyInfo.getInstance(pkcs8KeySpec.getEncoded()));
 		}
 		catch (IllegalArgumentException | IOException noKeyInThere)
@@ -389,6 +390,20 @@ public final class EncryptedPrivateKeyReader
 				"What was decrypted is no private key structure: " + noKeyInThere.getMessage(),
 				noKeyInThere);
 		}
+	}
+
+	/**
+	 * Bouncy Castle builds the key where it is registered, and the providers that are there do so
+	 * where it is not
+	 *
+	 * @return the converter
+	 */
+	private static JcaPEMKeyConverter newKeyConverter()
+	{
+		final JcaPEMKeyConverter converter = new JcaPEMKeyConverter();
+		return Security.getProvider(SecurityProvider.BC.name()) == null
+			? converter
+			: converter.setProvider(SecurityProvider.BC.name());
 	}
 
 	/**
