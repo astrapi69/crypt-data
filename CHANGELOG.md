@@ -18,6 +18,10 @@ CHANGED:
   the password out. It ends up in log files and error messages; whoever needs the password calls
   `getKeystorePassword()` as before (#188)
 - `KeyStoreExtensions.addAndStorePrivateKey` makes no `String` of the password it is given as `char[]` (#189)
+- the copies of a password that are made on the way to a cipher are overwritten: the one in the key specification once
+  the key is derived, the one in the derived key once the cipher is initialised. This holds for
+  `EncryptedPrivateKeyReader`, `EncryptedPrivateKeyWriter` and the password based methods of `CipherFactory`;
+  `SecretKeyFactoryExtensions.newSecretKey(char[], String)` overwrites the first and leaves its key to the caller (#191)
 
 FIXED:
 

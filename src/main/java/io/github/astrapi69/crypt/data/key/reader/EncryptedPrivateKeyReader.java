@@ -30,10 +30,8 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.nio.file.Files;
-import java.security.AlgorithmParameters;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
-import java.security.Key;
 import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.NoSuchAlgorithmException;
@@ -44,6 +42,7 @@ import java.security.spec.PKCS8EncodedKeySpec;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 
 import javax.crypto.BadPaddingException;
@@ -51,7 +50,6 @@ import javax.crypto.Cipher;
 import javax.crypto.EncryptedPrivateKeyInfo;
 import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.NoSuchPaddingException;
-import javax.crypto.SecretKeyFactory;
 
 import org.bouncycastle.asn1.ASN1ObjectIdentifier;
 import org.bouncycastle.asn1.pkcs.PBEParameter;
@@ -76,7 +74,7 @@ import org.bouncycastle.pkcs.jcajce.JcePKCSPBEInputDecryptorProviderBuilder;
 import io.github.astrapi69.crypt.api.provider.SecurityProvider;
 import io.github.astrapi69.crypt.data.factory.CipherFactory;
 import io.github.astrapi69.crypt.data.factory.KeySpecFactory;
-import io.github.astrapi69.crypt.data.factory.SecretKeyFactoryExtensions;
+import io.github.astrapi69.crypt.data.secret.PasswordBasedKey;
 import lombok.extern.java.Log;
 
 /**
@@ -245,7 +243,7 @@ public final class EncryptedPrivateKeyReader
 		InvalidKeySpecException, InvalidKeyException, InvalidAlgorithmParameterException
 	{
 		return newPrivateKey(
-			decryptToPkcs8(encryptedPrivateKeyBytes, KeySpecFactory.newPBEKeySpec(password)),
+			decryptToPkcs8(encryptedPrivateKeyBytes, () -> KeySpecFactory.newPBEKeySpec(password)),
 			algorithm);
 	}
 
@@ -278,7 +276,7 @@ public final class EncryptedPrivateKeyReader
 		InvalidKeySpecException, InvalidKeyException, InvalidAlgorithmParameterException
 	{
 		return newPrivateKey(
-			decryptToPkcs8(encryptedPrivateKeyBytes, KeySpecFactory.newPBEKeySpec(password)),
+			decryptToPkcs8(encryptedPrivateKeyBytes, () -> KeySpecFactory.newPBEKeySpec(password)),
 			algorithm);
 	}
 
@@ -313,7 +311,7 @@ public final class EncryptedPrivateKeyReader
 		InvalidKeySpecException, InvalidKeyException, InvalidAlgorithmParameterException
 	{
 		return newPrivateKey(
-			decryptToPkcs8(encryptedPrivateKeyBytes, KeySpecFactory.newPBEKeySpec(password)));
+			decryptToPkcs8(encryptedPrivateKeyBytes, () -> KeySpecFactory.newPBEKeySpec(password)));
 	}
 
 	/**
@@ -343,7 +341,7 @@ public final class EncryptedPrivateKeyReader
 		InvalidKeySpecException, InvalidKeyException, InvalidAlgorithmParameterException
 	{
 		return newPrivateKey(
-			decryptToPkcs8(encryptedPrivateKeyBytes, KeySpecFactory.newPBEKeySpec(password)));
+			decryptToPkcs8(encryptedPrivateKeyBytes, () -> KeySpecFactory.newPBEKeySpec(password)));
 	}
 
 	/**
@@ -399,8 +397,9 @@ public final class EncryptedPrivateKeyReader
 	 *
 	 * @param encryptedPrivateKeyBytes
 	 *            the byte array with the password protected private key
-	 * @param pbeKeySpec
-	 *            the key specification of the password
+	 * @param passwordKeySpec
+	 *            makes the key specification of the password when it is needed, so that no copy of
+	 *            the password is made for bytes that hold no protected private key
 	 * @return the {@link PKCS8EncodedKeySpec} object that was decrypted
 	 * @throws IOException
 	 *             Signals that an I/O exception has occurred
@@ -416,7 +415,7 @@ public final class EncryptedPrivateKeyReader
 	 *             is thrown if initialization of the cipher object fails
 	 */
 	private static PKCS8EncodedKeySpec decryptToPkcs8(final byte[] encryptedPrivateKeyBytes,
-		final KeySpec pbeKeySpec)
+		final Supplier<KeySpec> passwordKeySpec)
 		throws IOException, NoSuchAlgorithmException, NoSuchPaddingException,
 		InvalidKeySpecException, InvalidKeyException, InvalidAlgorithmParameterException
 	{
@@ -425,11 +424,12 @@ public final class EncryptedPrivateKeyReader
 		requireBoundedIterationCount(encryptedPrivateKeyBytes);
 		final String algName = encryptedPrivateKeyInfo.getAlgName();
 		final Cipher cipher = CipherFactory.newCipher(algName);
-		final SecretKeyFactory secretKeyFactory = SecretKeyFactoryExtensions
-			.newSecretKeyFactory(algName);
-		final Key pbeKey = secretKeyFactory.generateSecret(pbeKeySpec);
-		final AlgorithmParameters algParameters = encryptedPrivateKeyInfo.getAlgParameters();
-		cipher.init(Cipher.DECRYPT_MODE, pbeKey, algParameters);
+		try (
+			PasswordBasedKey passwordBasedKey = PasswordBasedKey.of(passwordKeySpec.get(), algName))
+		{
+			cipher.init(Cipher.DECRYPT_MODE, passwordBasedKey.secretKey(),
+				encryptedPrivateKeyInfo.getAlgParameters());
+		}
 		try
 		{
 			// the cipher is run here rather than through getKeySpec(Cipher), which checks the

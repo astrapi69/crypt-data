@@ -37,12 +37,11 @@ import java.text.Normalizer;
 import javax.crypto.Cipher;
 import javax.crypto.NoSuchPaddingException;
 import javax.crypto.SecretKey;
-import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
-import javax.crypto.spec.PBEParameterSpec;
 
 import io.github.astrapi69.crypt.api.algorithm.compound.CompoundAlgorithm;
 import io.github.astrapi69.crypt.data.model.CryptModel;
+import io.github.astrapi69.crypt.data.secret.PasswordBasedKey;
 
 /**
  * The factory class {@link CipherFactory} holds methods for creating {@link Cipher} objects
@@ -77,14 +76,11 @@ public final class CipherFactory
 		throws NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException,
 		InvalidKeyException, InvalidAlgorithmParameterException, UnsupportedEncodingException
 	{
-		final KeySpec keySpec = KeySpecFactory.newPBEKeySpec(model.getKey(), model.getSalt(),
-			model.getIterationCount());
-		final SecretKeyFactory factory = SecretKeyFactoryExtensions
-			.newSecretKeyFactory(model.getAlgorithm().getAlgorithm());
-		final SecretKey key = factory.generateSecret(keySpec);
-		final AlgorithmParameterSpec paramSpec = AlgorithmParameterSpecFactory
-			.newPBEParameterSpec(model.getSalt(), model.getIterationCount());
-		return newCipher(model.getOperationMode(), key, paramSpec, key.getAlgorithm());
+		return newPBECipher(
+			KeySpecFactory.newPBEKeySpec(model.getKey(), model.getSalt(),
+				model.getIterationCount()),
+			model.getAlgorithm().getAlgorithm(), model.getSalt(), model.getIterationCount(),
+			model.getOperationMode());
 	}
 
 	/**
@@ -257,7 +253,8 @@ public final class CipherFactory
 	}
 
 	/**
-	 * Creates a new password based {@link Cipher} from the key specification of a password
+	 * Creates a new password based {@link Cipher} from the key specification of a password. The
+	 * copies of the password in the specification and in the key are overwritten
 	 *
 	 * @param keySpec
 	 *            the key specification of the password
@@ -286,11 +283,13 @@ public final class CipherFactory
 		throws NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException,
 		InvalidKeyException, InvalidAlgorithmParameterException
 	{
-		final SecretKeyFactory factory = SecretKeyFactoryExtensions.newSecretKeyFactory(algorithm);
-		final SecretKey key = factory.generateSecret(keySpec);
-		final AlgorithmParameterSpec paramSpec = AlgorithmParameterSpecFactory
-			.newPBEParameterSpec(salt, iterationCount);
-		return newCipher(operationMode, key, paramSpec, key.getAlgorithm());
+		try (PasswordBasedKey passwordBasedKey = PasswordBasedKey.of(keySpec, algorithm))
+		{
+			final SecretKey key = passwordBasedKey.secretKey();
+			return newCipher(operationMode, key,
+				AlgorithmParameterSpecFactory.newPBEParameterSpec(salt, iterationCount),
+				key.getAlgorithm());
+		}
 	}
 
 	/**
@@ -359,11 +358,8 @@ public final class CipherFactory
 		throws NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException,
 		InvalidAlgorithmParameterException, InvalidKeyException
 	{
-		final PBEKeySpec keySpec = new PBEKeySpec(password);
-		final SecretKeyFactory factory = SecretKeyFactory.getInstance(algorithm);
-		final SecretKey key = factory.generateSecret(keySpec);
-		final PBEParameterSpec paramSpec = new PBEParameterSpec(salt, iterationCount);
-		return newCipher(operationMode, key, paramSpec, key.getAlgorithm());
+		return newPBECipher(new PBEKeySpec(password), algorithm, salt, iterationCount,
+			operationMode);
 	}
 
 	/**

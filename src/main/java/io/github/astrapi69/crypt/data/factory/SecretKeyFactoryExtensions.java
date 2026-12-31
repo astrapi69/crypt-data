@@ -34,6 +34,7 @@ import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
 
+import io.github.astrapi69.crypt.data.secret.PasswordBasedKey;
 import lombok.NonNull;
 
 /**
@@ -48,7 +49,9 @@ public final class SecretKeyFactoryExtensions
 	}
 
 	/**
-	 * Factory method for creating a new {@link SecretKey} from the given password and algorithm
+	 * Factory method for creating a new {@link SecretKey} from the given password and algorithm.
+	 * The copy of the password that is made on the way is overwritten, the key is the caller's to
+	 * destroy: the JDK's key for a password based cipher holds the password itself
 	 *
 	 * @param password
 	 *            the password
@@ -63,10 +66,7 @@ public final class SecretKeyFactoryExtensions
 	public static SecretKey newSecretKey(final char[] password, final String algorithm)
 		throws NoSuchAlgorithmException, InvalidKeySpecException
 	{
-		final PBEKeySpec pbeKeySpec = new PBEKeySpec(password);
-		final SecretKeyFactory secretKeyFactory = SecretKeyFactory.getInstance(algorithm);
-		final SecretKey secretKey = secretKeyFactory.generateSecret(pbeKeySpec);
-		return secretKey;
+		return PasswordBasedKey.derive(new PBEKeySpec(password), algorithm);
 	}
 
 	/**
