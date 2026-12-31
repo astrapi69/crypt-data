@@ -86,6 +86,8 @@ import io.github.astrapi69.throwable.RuntimeExceptionDecorator;
 /**
  * The unit test class for the class {@link CertFactory}
  */
+// the methods that take a password as text are tested for as long as they are there
+@SuppressWarnings("deprecation")
 public class CertFactoryTest
 {
 

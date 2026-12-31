@@ -47,14 +47,14 @@ public final class KeySpecFactory
 
 	/**
 	 * Factory method for creating a new {@link PBEKeySpec} from the given password
-	 * <p>
-	 * A {@link String} cannot be overwritten once it is not needed any more;
-	 * {@link #newPBEKeySpec(char[])} takes the password as characters, which can
 	 *
 	 * @param password
 	 *            the password, never null
 	 * @return the new {@link PBEKeySpec} from the given password
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #newPBEKeySpec(char[])}, which takes the password as characters
 	 */
+	@Deprecated(since = "13.5")
 	public static KeySpec newPBEKeySpec(final String password)
 	{
 		return newPBEKeySpec(charactersOf(password));
@@ -75,9 +75,6 @@ public final class KeySpecFactory
 	/**
 	 * Factory method for creating a new {@link PBEKeySpec} from the given password, salt and the
 	 * iteration count
-	 * <p>
-	 * A {@link String} cannot be overwritten once it is not needed any more;
-	 * {@link #newPBEKeySpec(char[], byte[], int)} takes the password as characters, which can
 	 *
 	 * @param password
 	 *            the password, never null
@@ -86,7 +83,11 @@ public final class KeySpecFactory
 	 * @param iterationCount
 	 *            the iteration count
 	 * @return the new {@link PBEKeySpec} from the given password, salt and the iteration count
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #newPBEKeySpec(char[], byte[], int)}, which takes the password as
+	 *             characters
 	 */
+	@Deprecated(since = "13.5")
 	public static KeySpec newPBEKeySpec(final String password, final byte[] salt,
 		final int iterationCount)
 	{
@@ -112,7 +113,16 @@ public final class KeySpecFactory
 			iterationCount);
 	}
 
-	private static char[] charactersOf(final String password)
+	/**
+	 * The characters of the given password
+	 *
+	 * @param password
+	 *            the password
+	 * @return its characters
+	 * @throws NullPointerException
+	 *             if there is no password
+	 */
+	static char[] charactersOf(final String password)
 	{
 		return Objects.requireNonNull(password, "a password is required").toCharArray();
 	}

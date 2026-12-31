@@ -69,10 +69,6 @@ public final class EncryptedPrivateKeyWriter
 	/**
 	 * Encrypt the given {@link PrivateKey} with the given password and write the result to the
 	 * given {@link File}.
-	 * <p>
-	 * A {@link String} cannot be overwritten once it is not needed any more;
-	 * {@link #encryptPrivateKeyWithPassword(PrivateKey, File, char[])} takes the password as
-	 * characters, which can
 	 *
 	 * @param privateKey
 	 *            the private key to encrypt
@@ -99,7 +95,11 @@ public final class EncryptedPrivateKeyWriter
 	 *             the invalid parameter spec exception
 	 * @throws IOException
 	 *             Signals that an I/O exception has occurred
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #encryptPrivateKeyWithPassword(PrivateKey, File, char[])}, which takes the
+	 *             password as characters
 	 */
+	@Deprecated(since = "13.5")
 	public static void encryptPrivateKeyWithPassword(final PrivateKey privateKey, final File file,
 		final String password) throws NoSuchAlgorithmException, InvalidKeySpecException,
 		NoSuchPaddingException, InvalidKeyException, InvalidAlgorithmParameterException,
@@ -151,10 +151,6 @@ public final class EncryptedPrivateKeyWriter
 	/**
 	 * Encrypt the given {@link PrivateKey} with the given password and write the result to the
 	 * given {@link OutputStream}.
-	 * <p>
-	 * A {@link String} cannot be overwritten once it is not needed any more;
-	 * {@link #encryptPrivateKeyWithPassword(PrivateKey, OutputStream, char[])} takes the password
-	 * as characters, which can
 	 *
 	 * @param privateKey
 	 *            the private key to encrypt
@@ -181,7 +177,11 @@ public final class EncryptedPrivateKeyWriter
 	 *             the invalid parameter spec exception
 	 * @throws IOException
 	 *             Signals that an I/O exception has occurred.
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #encryptPrivateKeyWithPassword(PrivateKey, OutputStream, char[])}, which
+	 *             takes the password as characters
 	 */
+	@Deprecated(since = "13.5")
 	public static void encryptPrivateKeyWithPassword(final PrivateKey privateKey,
 		final OutputStream outputStream, final String password)
 		throws NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException,
@@ -241,10 +241,6 @@ public final class EncryptedPrivateKeyWriter
 	/**
 	 * Encrypt the given {@link PrivateKey} with the given password and return the resulted byte
 	 * array.
-	 * <p>
-	 * A {@link String} cannot be overwritten once it is not needed any more;
-	 * {@link #encryptPrivateKeyWithPassword(PrivateKey, char[])} takes the password as characters,
-	 * which can
 	 *
 	 * @param privateKey
 	 *            the private key to encrypt
@@ -270,7 +266,11 @@ public final class EncryptedPrivateKeyWriter
 	 *             the invalid parameter spec exception
 	 * @throws IOException
 	 *             Signals that an I/O exception has occurred.
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #encryptPrivateKeyWithPassword(PrivateKey, char[])}, which takes the
+	 *             password as characters
 	 */
+	@Deprecated(since = "13.5")
 	public static byte[] encryptPrivateKeyWithPassword(final PrivateKey privateKey,
 		final String password) throws NoSuchAlgorithmException, InvalidKeySpecException,
 		NoSuchPaddingException, InvalidKeyException, InvalidAlgorithmParameterException,
@@ -349,10 +349,6 @@ public final class EncryptedPrivateKeyWriter
 	 * Gets the private key from the given encrypted byte array with the given password. This method
 	 * is the counterpart of the method
 	 * {@link EncryptedPrivateKeyWriter#encryptPrivateKeyWithPassword(PrivateKey, String)}
-	 * <p>
-	 * A {@link String} cannot be overwritten once it is not needed any more;
-	 * {@link #getPasswordProtectedPrivateKey(byte[], char[])} takes the password as characters,
-	 * which can
 	 *
 	 * @param derEncodedPkcs8byteArray
 	 *            the DER encoded PKCS#8 encrypted key as byte array
@@ -371,7 +367,11 @@ public final class EncryptedPrivateKeyWriter
 	 *             is thrown if initialization of the cipher object fails
 	 * @throws InvalidKeyException
 	 *             is thrown if initialization of the cipher object fails
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #getPasswordProtectedPrivateKey(byte[], char[])}, which takes the password
+	 *             as characters
 	 */
+	@Deprecated(since = "13.5")
 	public static PrivateKey getPasswordProtectedPrivateKey(byte[] derEncodedPkcs8byteArray,
 		String password) throws IOException, NoSuchPaddingException, NoSuchAlgorithmException,
 		InvalidKeySpecException, InvalidAlgorithmParameterException, InvalidKeyException

@@ -49,6 +49,8 @@ import io.github.astrapi69.file.search.PathFinder;
  * Parameterized tests for {@link EncryptedPrivateKeyReader} with password protected pem files in
  * the traditional OpenSSL format and in the PKCS#8 format
  */
+// the methods that take a password as text are tested for as long as they are there
+@SuppressWarnings("deprecation")
 class EncryptedPrivateKeyReaderPemParameterizedTest
 {
 

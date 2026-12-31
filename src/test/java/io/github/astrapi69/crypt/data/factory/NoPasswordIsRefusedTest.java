@@ -48,6 +48,8 @@ import io.github.astrapi69.crypt.data.model.CryptModel;
  * A call that takes the password as a {@link String} and is given none ends with that reason, as
  * its counterpart for an array of characters does. No other password takes its place
  */
+// the methods that take a password as text are tested for as long as they are there
+@SuppressWarnings("deprecation")
 class NoPasswordIsRefusedTest
 {
 

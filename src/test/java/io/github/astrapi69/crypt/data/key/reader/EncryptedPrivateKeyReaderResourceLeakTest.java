@@ -52,6 +52,8 @@ import io.github.astrapi69.crypt.data.OpenDescriptors;
  * parsed, which makes an open handle directly observable instead of inferring it from a total
  * descriptor count. The test skips itself where that directory does not exist.
  */
+// the methods that take a password as text are tested for as long as they are there
+@SuppressWarnings("deprecation")
 class EncryptedPrivateKeyReaderResourceLeakTest
 {
 
