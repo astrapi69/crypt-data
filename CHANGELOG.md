@@ -42,6 +42,9 @@ FIXED:
   first, which empties it, and its new content made after that: `PrivateKeyWriter`, `EncryptedPrivateKeyWriter`,
   `PublicKeyWriter`, `CertificateWriter`, `KeyStoreExtensions.store` and `KeyStoreFactory.newKeyStore`. A disk that is
   full while the file is written still leaves a part of it (#195)
+- `EncryptedPrivateKeyWriter.getPasswordProtectedPrivateKey` opens a key of every algorithm. It is the counterpart of
+  `encryptPrivateKeyWithPassword`, which writes any key, and refused each one that is no RSA key with `Invalid RSA private
+  key`. It checks the iteration count a file names like `EncryptedPrivateKeyReader` does (#196)
 - `KeyStoreExtensions.deleteAlias(File, String, String)` works for a JCEKS key store: it opened every file as JKS and
   ended there with `Invalid keystore format`. The type is now read from the file itself (#186)
 - `KeyStoreFactory.newKeyStore` and `KeyStoreFactory.loadKeyStore` close the file of the key store. It stayed open until
