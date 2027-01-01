@@ -33,11 +33,11 @@ import java.security.spec.AlgorithmParameterSpec;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.KeySpec;
 import java.text.Normalizer;
+import java.util.Objects;
 
 import javax.crypto.Cipher;
 import javax.crypto.NoSuchPaddingException;
 import javax.crypto.SecretKey;
-import javax.crypto.spec.PBEKeySpec;
 
 import io.github.astrapi69.crypt.api.algorithm.compound.CompoundAlgorithm;
 import io.github.astrapi69.crypt.data.model.CryptModel;
@@ -358,7 +358,7 @@ public final class CipherFactory
 		throws NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException,
 		InvalidAlgorithmParameterException, InvalidKeyException
 	{
-		return newPBECipher(new PBEKeySpec(password), algorithm, salt, iterationCount,
+		return newPBECipher(KeySpecFactory.newPBEKeySpec(password), algorithm, salt, iterationCount,
 			operationMode);
 	}
 
@@ -392,7 +392,8 @@ public final class CipherFactory
 		throws NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException,
 		InvalidKeyException, InvalidAlgorithmParameterException
 	{
-		String normalizedPassword = Normalizer.normalize(privateKey, Normalizer.Form.NFC);
+		String normalizedPassword = Normalizer.normalize(
+			Objects.requireNonNull(privateKey, "a password is required"), Normalizer.Form.NFC);
 		final Cipher cipher = CipherFactory.newPBECipher(normalizedPassword.toCharArray(),
 			operationMode, algorithm, salt, iterationCount);
 		return cipher;
