@@ -191,6 +191,7 @@ public class CipherFactoryTest
 	 *             if initialization of the cipher object fails
 	 */
 	@Test
+	@SuppressWarnings("deprecation")
 	public void testNewPBECipherWithPrivateKey()
 		throws NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException,
 		InvalidKeyException, InvalidAlgorithmParameterException
