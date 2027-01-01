@@ -45,8 +45,9 @@ import io.github.astrapi69.crypt.data.key.writer.EncryptedPrivateKeyWriter;
 import io.github.astrapi69.crypt.data.model.CryptModel;
 
 /**
- * A call that takes the password as a {@link String} and is given none ends with that reason, as
- * its counterpart for an array of characters does. No other password takes its place
+ * A call that is given no password ends with that reason, whether it takes the password as a
+ * {@link String} or as an array of characters. No other password takes its place, and neither does
+ * the empty one
  */
 // the methods that take a password as text are tested for as long as they are there
 @SuppressWarnings("deprecation")
@@ -54,6 +55,8 @@ class NoPasswordIsRefusedTest
 {
 
 	private static final String NONE = null;
+
+	private static final char[] NO_CHARACTERS = null;
 
 	private static final byte[] SALT = new byte[8];
 
@@ -77,6 +80,23 @@ class NoPasswordIsRefusedTest
 				() -> CipherFactory.newCipher(NONE, ALGORITHM.getAlgorithm(), SALT, ITERATIONS,
 					Cipher.ENCRYPT_MODE)),
 			call("a cipher from a model without a key", () -> CipherFactory.newCipher(model)),
+			call("a key specification from characters",
+				() -> KeySpecFactory.newPBEKeySpec(NO_CHARACTERS)),
+			call("a cipher from characters",
+				() -> CipherFactory.newCipher(NO_CHARACTERS, ALGORITHM.getAlgorithm(), SALT,
+					ITERATIONS, Cipher.ENCRYPT_MODE)),
+			call("a password based cipher",
+				() -> CipherFactory.newPBECipher(NO_CHARACTERS, Cipher.ENCRYPT_MODE,
+					ALGORITHM.getAlgorithm(), SALT, ITERATIONS)),
+			call("a password based cipher with the fixed salt",
+				() -> CipherFactory.newPBECipher(NO_CHARACTERS, Cipher.ENCRYPT_MODE,
+					ALGORITHM.getAlgorithm())),
+			call("a password based cipher from text",
+				() -> CipherFactory.newPBECipher(NONE, ALGORITHM.getAlgorithm(), SALT, ITERATIONS,
+					Cipher.ENCRYPT_MODE)),
+			call("a secret key",
+				() -> SecretKeyFactoryExtensions.newSecretKey(NO_CHARACTERS,
+					ALGORITHM.getAlgorithm())),
 			call("a protected private key",
 				() -> EncryptedPrivateKeyReader.readPasswordProtectedPrivateKey(protectedKey,
 					NONE)),
