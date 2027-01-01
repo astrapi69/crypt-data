@@ -1,19 +1,28 @@
 ## Change log
 ----------------------
 
-Version 13.5-SNAPSHOT
+Version 13.5
 -------------
+
+A minor release. New: the methods that take a password as a `String` have a counterpart that takes it as `char[]`, and
+20 of them are deprecated. Changed: `EncryptedPrivateKeyWriter` protects a private key with PBES2, 600,000 rounds and
+AES-256, and the texts of the models that hold a password or a key no longer show one in the clear. Fixed: a missing
+password is no longer replaced by a fixed word or the empty one, a file whose new content cannot be made keeps the old
+one, and four defects around key files and key stores. The runtime dependencies are those of 13.4.
 
 ADDED:
 
 - every method of `EncryptedPrivateKeyReader`, `EncryptedPrivateKeyWriter`, `KeyStoreExtensions` and `PemObjectReader`
   that took a password only as a `String` takes it as `char[]` too, as do `CipherFactory.newCipher(char[], String,
   byte[], int, int)` and the two `KeySpecFactory.newPBEKeySpec` methods: a caller can overwrite characters once the
-  password is not needed any more. The array is left as it is given, and no password at all is refused (#189)
+  password is not needed any more. The array is left as it is given, and no password at all is refused where one is
+  needed; a PEM file that is not protected is read without one. A call that passes `null` itself as the password has to
+  say which method it means, `(char[])null`, or it no longer compiles (#189)
 
 CHANGED:
 
-- the javadoc jar holds no web fonts any more, which made it about 4 MB larger; the pages use the fonts of the system
+- the javadoc jar is about 4 MB smaller: it holds no web fonts any more, and the pages use the fonts of the system
+  (#187)
 - the text of a `KeyStoreInfo` and of its builder (`toString()`) names the file and the type of the key store and leaves
   the password out. It ends up in log files and error messages; whoever needs the password calls
   `getKeystorePassword()` as before (#188)
@@ -31,31 +40,42 @@ CHANGED:
 - `EncryptedPrivateKeyWriter` protects a private key with PBES2: PBKDF2 with HMAC-SHA256 and 600,000 rounds derives the
   key from the password, AES-256 encrypts with it. A file written before is read as before and keeps the protection it
   was written with until its key is written again. A program that is to read a new file has to know PBES2, as OpenSSL
-  does (#197)
+  does. Writing a key, and opening one written this way, takes longer than before, which is what the rounds are for
+  (#197)
+- build only: Gradle 9.9.4 and version-catalog-update 1.1.3; japicmp 1.1.0 and test-results-complete 1.2 (#198). The
+  API compatibility gate compares with 13.4
 
 DEPRECATED:
 
 - the 20 methods of `CipherFactory`, `EncryptedPrivateKeyReader`, `EncryptedPrivateKeyWriter`, `KeySpecFactory`,
   `KeyStoreExtensions`, `KeyStoreFactory` and `PemObjectReader` that take a password as a `String`. Each has a
-  counterpart that takes it as `char[]`, which its note names (#194, #201). `CipherFactory.newCipher(CryptModel)`, where
-  the model carries the password as its key, stays as it is
+  counterpart that takes it as `char[]`, which its note names (#194, #201). **Note:** `CipherFactory.newPBECipher` with
+  a `String` brings the password into the Unicode form NFC first, its counterpart takes it as it is given.
+  `CipherFactory.newCipher(CryptModel)`, where the model carries the password as its key, stays as it is
 
 FIXED:
 
 - a call that is given no password (`null`) is refused with `a password is required`: `KeySpecFactory.newPBEKeySpec`,
   the password based `CipherFactory.newCipher` methods and
   `EncryptedPrivateKeyReader.readPasswordProtectedPrivateKey`, where a fixed word took its place (#193), and
-  `CipherFactory.newPBECipher` and `SecretKeyFactoryExtensions.newSecretKey(char[], String)`, which took the empty
-  password (#200). A missing password went unnoticed in all of them
-- a key, a certificate or a key store that cannot be written leaves the file that is there as it was. The file was opened
-  first, which empties it, and its new content made after that: `PrivateKeyWriter`, `EncryptedPrivateKeyWriter`,
-  `PublicKeyWriter`, `CertificateWriter`, `KeyStoreExtensions.store` and `KeyStoreFactory.newKeyStore`. A disk that is
-  full while the file is written still leaves a part of it (#195)
+  `CipherFactory.newPBECipher` with a `char[]` and `SecretKeyFactoryExtensions.newSecretKey(char[], String)`, which took
+  the empty password (#200). So a missing password went unnoticed, or looked like a wrong one.
+  `EncryptedPrivateKeyReader.getPrivateKey` refuses it too for a protected file in DER, where it gave an empty
+  `Optional`. What was encrypted without a password opens with the password that took its place:
+  `CompoundAlgorithm.PASSWORD` for the first group, an empty array for the second
+- when a key, a certificate or a key store cannot be encoded, encrypted or stored, the file that is there stays as it
+  was. It was opened first, which empties it, and its new content made after that: `PrivateKeyWriter`,
+  `EncryptedPrivateKeyWriter`, `PublicKeyWriter`, `CertificateWriter`, `KeyStoreExtensions.store` and
+  `KeyStoreFactory.newKeyStore`. A disk that is full while the file is written still leaves a part of it (#195)
+- `EncryptedPrivateKeyReader` opens a key in DER whose algorithm it is not told also where Bouncy Castle is not
+  registered as a provider; it ended there with `no such provider: BC`, and `getPrivateKey` gave an empty `Optional`
+  (#196)
 - `EncryptedPrivateKeyWriter.getPasswordProtectedPrivateKey` opens a key of every algorithm. It is the counterpart of
-  `encryptPrivateKeyWithPassword`, which writes any key, and refused each one that is no RSA key with `Invalid RSA private
-  key`. It checks the iteration count a file names like `EncryptedPrivateKeyReader` does (#196)
+  `encryptPrivateKeyWithPassword`, which writes any key, and refused each one that is no RSA key with
+  `Invalid RSA private key`. It checks the iteration count a file names like `EncryptedPrivateKeyReader` does (#196)
 - `KeyStoreExtensions.deleteAlias(File, String, String)` works for a JCEKS key store: it opened every file as JKS and
-  ended there with `Invalid keystore format`. The type is now read from the file itself (#186)
+  ended there with `Invalid keystore format`. The type is now read from the file itself, for JKS, JCEKS and PKCS12; any
+  other file is refused with a `KeyStoreException` (#186)
 - `KeyStoreFactory.newKeyStore` and `KeyStoreFactory.loadKeyStore` close the file of the key store. It stayed open until
   the garbage collector got to it, and on Windows an open file can neither be replaced nor deleted (#190)
 
