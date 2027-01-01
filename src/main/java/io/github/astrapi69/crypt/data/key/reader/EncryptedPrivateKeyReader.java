@@ -444,9 +444,6 @@ public final class EncryptedPrivateKeyReader
 		{
 			cipher.init(Cipher.DECRYPT_MODE, passwordBasedKey.secretKey(),
 				encryptedPrivateKeyInfo.getAlgParameters());
-		}
-		try
-		{
 			// the cipher is run here rather than through getKeySpec(Cipher), which checks the
 			// decrypted bytes against what the jdk recognises as a key and refuses a
 			// diffie-hellman key with "Cannot retrieve the PKCS8EncodedKeySpec". Whether the bytes

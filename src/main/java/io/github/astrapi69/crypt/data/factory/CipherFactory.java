@@ -254,7 +254,8 @@ public final class CipherFactory
 
 	/**
 	 * Creates a new password based {@link Cipher} from the key specification of a password. The
-	 * copies of the password in the specification and in the key are overwritten
+	 * copy of the password in the specification is overwritten, and so is the one in the key where
+	 * the cipher does not need the key any more
 	 *
 	 * @param keySpec
 	 *            the key specification of the password
@@ -286,9 +287,11 @@ public final class CipherFactory
 		try (PasswordBasedKey passwordBasedKey = PasswordBasedKey.of(keySpec, algorithm))
 		{
 			final SecretKey key = passwordBasedKey.secretKey();
-			return newCipher(operationMode, key,
+			final Cipher cipher = newCipher(operationMode, key,
 				AlgorithmParameterSpecFactory.newPBEParameterSpec(salt, iterationCount),
 				key.getAlgorithm());
+			passwordBasedKey.leaveTo(cipher);
+			return cipher;
 		}
 	}
 

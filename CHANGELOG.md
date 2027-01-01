@@ -21,10 +21,13 @@ CHANGED:
   algorithm of the key and leave the key out, and so do the models that hold a `KeyInfo`. The text of a `CryptModel`
   leaves out the key, which can be a password, and the salt. The getters return them as before (#192)
 - `KeyStoreExtensions.addAndStorePrivateKey` makes no `String` of the password it is given as `char[]` (#189)
-- the copies of a password that are made on the way to a cipher are overwritten: the one in the key specification once
-  the key is derived, the one in the derived key once the cipher is initialised. This holds for
-  `EncryptedPrivateKeyReader`, `EncryptedPrivateKeyWriter` and the password based methods of `CipherFactory`;
-  `SecretKeyFactoryExtensions.newSecretKey(char[], String)` overwrites the first and leaves its key to the caller (#191)
+- two copies of a password that are made on the way to a cipher are overwritten: the one in the key specification once
+  the key is derived, the one in the derived key once the cipher does not need it any more. This holds for
+  `EncryptedPrivateKeyWriter`, for `EncryptedPrivateKeyReader` with a key in DER, and for the password based methods of
+  `CipherFactory`, where a cipher of another provider than the JDK keeps its key: some of Bouncy Castle read it again
+  after every message. A key in PEM is opened by Bouncy Castle, whose copies stay, and so does the copy made from a
+  password given as a `String`. `SecretKeyFactoryExtensions.newSecretKey(char[], String)` overwrites the first and
+  leaves its key to the caller (#191, #199)
 - `EncryptedPrivateKeyWriter` protects a private key with PBES2: PBKDF2 with HMAC-SHA256 and 600,000 rounds derives the
   key from the password, AES-256 encrypts with it. A file written before is read as before and keeps the protection it
   was written with until its key is written again. A program that is to read a new file has to know PBES2, as OpenSSL
