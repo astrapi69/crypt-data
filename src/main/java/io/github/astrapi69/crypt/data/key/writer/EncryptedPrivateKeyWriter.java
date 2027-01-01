@@ -329,14 +329,15 @@ public final class EncryptedPrivateKeyWriter
 	{
 		Objects.requireNonNull(password, "a password is required");
 		final Cipher cipher = Cipher.getInstance(ENCRYPTION_SCHEME);
+		final byte[] ciphertext;
 		try (PasswordBasedKey passwordBasedKey = PasswordBasedKey
 			.of(KeySpecFactory.newPBEKeySpec(password), ENCRYPTION_SCHEME))
 		{
 			cipher.init(Cipher.ENCRYPT_MODE, passwordBasedKey.secretKey(),
 				new PBEParameterSpec(randomBytes(SALT_LENGTH), ITERATION_COUNT,
 					new IvParameterSpec(randomBytes(AES_BLOCK_LENGTH))));
+			ciphertext = cipher.doFinal(privateKey.getEncoded());
 		}
-		final byte[] ciphertext = cipher.doFinal(privateKey.getEncoded());
 
 		// the JDK writes the parameters, but not the structure around them: its own class for that
 		// does not know the scheme by its name

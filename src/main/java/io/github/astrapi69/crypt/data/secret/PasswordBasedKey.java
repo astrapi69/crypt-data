@@ -28,29 +28,38 @@ import java.security.NoSuchAlgorithmException;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.KeySpec;
 
+import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 import javax.security.auth.DestroyFailedException;
 
 /**
- * The key a password based cipher is initialised with, for as long as that takes. The specification
- * it is derived from holds a copy of the password, and so does the key the JDK makes; the first is
- * overwritten once the key is there or could not be made, the second when this is closed:
+ * The key a password based cipher is initialised with, for as long as the cipher needs it. The
+ * specification it is derived from holds a copy of the password, and so does the key the JDK makes;
+ * the first is overwritten once the key is there or could not be made, the second when this is
+ * closed, which is when the cipher has done its work:
  *
  * <pre>
  * try (PasswordBasedKey passwordBasedKey = PasswordBasedKey.of(keySpec, algorithm))
  * {
  * 	cipher.init(Cipher.DECRYPT_MODE, passwordBasedKey.secretKey(), parameters);
+ * 	return cipher.doFinal(encrypted);
  * }
  * </pre>
  *
- * A cipher keeps what it needs of the key when it is initialised, so it works on afterwards
+ * A cipher that is handed to the caller works on afterwards, and its key is left to it with
+ * {@link #leaveTo(Cipher)}
  */
 public final class PasswordBasedKey implements AutoCloseable
 {
 
+	/** The provider whose ciphers copy what they need of a key when they are initialised */
+	private static final String JDK_PROVIDER = "SunJCE";
+
 	private final SecretKey secretKey;
+
+	private boolean leftToTheCipher;
 
 	private PasswordBasedKey(final SecretKey secretKey)
 	{
@@ -65,7 +74,7 @@ public final class PasswordBasedKey implements AutoCloseable
 	 *            the specification of the password, a {@link PBEKeySpec}
 	 * @param algorithm
 	 *            the algorithm
-	 * @return the key, to be closed when the cipher is initialised
+	 * @return the key, to be closed when the cipher has done its work
 	 * @throws NoSuchAlgorithmException
 	 *             if no provider has the algorithm
 	 * @throws InvalidKeySpecException
@@ -115,19 +124,38 @@ public final class PasswordBasedKey implements AutoCloseable
 	}
 
 	/**
-	 * Destroys the key. A provider whose keys cannot be destroyed leaves it to the garbage
-	 * collector, as every key was left before
+	 * Leaves the key to the given cipher, which the caller goes on using. A cipher of the JDK has
+	 * copied what it needs, so its key is destroyed as any other when this is closed. A cipher of
+	 * another provider may read the key itself again: those of Bouncy Castle for RC4 and Twofish do
+	 * so after every message, and would encrypt the next one with the zeros a destroyed key holds.
+	 * Such a key is left to the garbage collector, together with its cipher
+	 *
+	 * @param cipher
+	 *            the cipher, initialised with this key
+	 */
+	public void leaveTo(final Cipher cipher)
+	{
+		leftToTheCipher = !JDK_PROVIDER.equals(cipher.getProvider().getName());
+	}
+
+	/**
+	 * Destroys the key, unless it was left to a cipher that may still read it. A provider whose
+	 * keys cannot be destroyed leaves it to the garbage collector, as every key was left before
 	 */
 	@Override
 	public void close()
 	{
+		if (leftToTheCipher)
+		{
+			return;
+		}
 		try
 		{
 			secretKey.destroy();
 		}
 		catch (DestroyFailedException notSupportedByTheProvider)
 		{
-			// the cipher is initialised and works, there is nothing to undo and nobody to tell
+			// the cipher has done its work, there is nothing to undo and nobody to tell
 		}
 	}
 }
