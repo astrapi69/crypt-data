@@ -27,6 +27,7 @@ package io.github.astrapi69.crypt.data.factory;
 import java.security.NoSuchAlgorithmException;
 import java.security.NoSuchProviderException;
 import java.security.spec.InvalidKeySpecException;
+import java.util.Objects;
 
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
@@ -66,7 +67,8 @@ public final class SecretKeyFactoryExtensions
 	public static SecretKey newSecretKey(final char[] password, final String algorithm)
 		throws NoSuchAlgorithmException, InvalidKeySpecException
 	{
-		return PasswordBasedKey.derive(new PBEKeySpec(password), algorithm);
+		return PasswordBasedKey.derive(
+			new PBEKeySpec(Objects.requireNonNull(password, "a password is required")), algorithm);
 	}
 
 	/**

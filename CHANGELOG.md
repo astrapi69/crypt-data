@@ -41,10 +41,11 @@ DEPRECATED:
 
 FIXED:
 
-- a call that is given no password (`null`) is refused with `a password is required` also where the password is a
-  `String`: `KeySpecFactory.newPBEKeySpec`, the password based `CipherFactory.newCipher` methods and
-  `EncryptedPrivateKeyReader.readPasswordProtectedPrivateKey`. A fixed word took its place, so that a missing password
-  went unnoticed (#193)
+- a call that is given no password (`null`) is refused with `a password is required`: `KeySpecFactory.newPBEKeySpec`,
+  the password based `CipherFactory.newCipher` methods and
+  `EncryptedPrivateKeyReader.readPasswordProtectedPrivateKey`, where a fixed word took its place (#193), and
+  `CipherFactory.newPBECipher` and `SecretKeyFactoryExtensions.newSecretKey(char[], String)`, which took the empty
+  password (#200). A missing password went unnoticed in all of them
 - a key, a certificate or a key store that cannot be written leaves the file that is there as it was. The file was opened
   first, which empties it, and its new content made after that: `PrivateKeyWriter`, `EncryptedPrivateKeyWriter`,
   `PublicKeyWriter`, `CertificateWriter`, `KeyStoreExtensions.store` and `KeyStoreFactory.newKeyStore`. A disk that is
