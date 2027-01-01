@@ -27,9 +27,8 @@ package io.github.astrapi69.crypt.data.factory;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.OutputStream;
+import java.io.InputStream;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
@@ -73,7 +72,11 @@ public final class KeyStoreFactory
 	 *             if there is an error with a certificate
 	 * @throws IOException
 	 *             Signals that an I/O exception has occurred
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #loadKeyStore(File, String, char[])}, which takes the password as
+	 *             characters
 	 */
+	@Deprecated(since = "13.5")
 	public static KeyStore loadKeyStore(final File keystoreFile, final String type,
 		final String password)
 		throws KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException
@@ -131,7 +134,10 @@ public final class KeyStoreFactory
 		throws KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException
 	{
 		final KeyStore keyStore = KeyStore.getInstance(type);
-		keyStore.load(new FileInputStream(keystoreFile), password);
+		try (InputStream in = new FileInputStream(keystoreFile))
+		{
+			keyStore.load(in, password);
+		}
 		return keyStore;
 	}
 
@@ -156,7 +162,11 @@ public final class KeyStoreFactory
 	 *             if the keystore file not found
 	 * @throws IOException
 	 *             Signals that an I/O exception has occurred
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #newKeyStore(File, String, char[])}, which takes the password as
+	 *             characters
 	 */
+	@Deprecated(since = "13.5")
 	public static KeyStore newKeyStore(final File keystoreFile, final String type,
 		final String password)
 		throws KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException
@@ -193,10 +203,8 @@ public final class KeyStoreFactory
 		final KeyStore keyStore = KeyStore.getInstance(type);
 		// initialize keystore
 		keyStore.load(null, password);
-		// get output stream
-		OutputStream out = new FileOutputStream(keystoreFile);
 		// store to new file
-		keyStore.store(out, password);
+		KeyStoreExtensions.store(keyStore, keystoreFile, password);
 		return keyStore;
 	}
 

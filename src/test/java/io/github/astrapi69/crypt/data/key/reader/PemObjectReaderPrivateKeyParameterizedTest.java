@@ -46,6 +46,8 @@ import io.github.astrapi69.file.search.PathFinder;
  * Parameterized tests for {@link PemObjectReader#readPemPrivateKey(File, String)} and the non-null
  * contract of the {@link PemObjectReader} methods
  */
+// the methods that take a password as text are tested for as long as they are there
+@SuppressWarnings("deprecation")
 class PemObjectReaderPrivateKeyParameterizedTest
 {
 

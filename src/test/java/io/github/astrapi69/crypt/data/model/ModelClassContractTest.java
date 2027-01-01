@@ -71,9 +71,10 @@ import io.github.astrapi69.file.create.model.FileInfo;
  * The contract of the model classes whose members lombok generated up to 13.3 and which are written
  * by hand since #142: every field reaches its getter through the builder, the setter and the
  * constructors, {@code toBuilder} copies every field, {@code equals} and {@code hashCode} tell
- * every field apart, {@code toString} names every field, and a field that was {@code @NonNull}
- * refuses null with lombok's message while every other one takes it. The values of each field come
- * from its type, so a field added to a class is part of the contract without a change here.
+ * every field apart, {@code toString} names every field but a password, and a field that was
+ * {@code @NonNull} refuses null with lombok's message while every other one takes it. The values of
+ * each field come from its type, so a field added to a class is part of the contract without a
+ * change here.
  */
 class ModelClassContractTest
 {
@@ -101,6 +102,12 @@ class ModelClassContractTest
 		Map.entry(X509CertificateV1Info.class,
 			Set.of("issuer", "serial", "validity", "subject", "signatureAlgorithm")),
 		Map.entry(X509CertificateV3Info.class, Set.of("certificateV1Info")));
+
+	/** The fields {@code toString} leaves out, since their value is a password or a key */
+	private static final Map<Class<?>, Set<String>> LEFT_OUT_OF_THE_TEXT = Map.of(
+		KeyStoreInfo.class, Set.of("keystorePassword"), KeyInfo.class, Set.of("encoded"),
+		KeyModel.class, Set.of("encoded"), PemKeyInfo.class, Set.of("pemEncoded"),
+		PemKeyModel.class, Set.of("pemEncoded"), CryptModel.class, Set.of("key", "salt"));
 
 	/**
 	 * For each class, an instance of a subclass with the same values whose {@code canEqual} says
@@ -382,7 +389,7 @@ class ModelClassContractTest
 
 	@ParameterizedTest(name = "{0}")
 	@MethodSource("modelClasses")
-	@DisplayName("toString of the object and of its builder names every field")
+	@DisplayName("toString of the object and of its builder names every field but a password or a key")
 	void toString_namesEveryField(final String name, final Class<?> type) throws Exception
 	{
 		Object builder = builderOf(type, 0, Map.of());
@@ -393,8 +400,10 @@ class ModelClassContractTest
 		assertTrue(builderText.startsWith(name + "." + name + "Builder("), builderText);
 		for (Field field : fields(type))
 		{
-			assertTrue(objectText.contains(field.getName() + "="), objectText);
-			assertTrue(builderText.contains(field.getName() + "="), builderText);
+			boolean named = !LEFT_OUT_OF_THE_TEXT.getOrDefault(type, Set.of())
+				.contains(field.getName());
+			assertEquals(named, objectText.contains(field.getName() + "="), objectText);
+			assertEquals(named, builderText.contains(field.getName() + "="), builderText);
 		}
 	}
 

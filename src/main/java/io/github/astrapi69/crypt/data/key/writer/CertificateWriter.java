@@ -24,8 +24,8 @@
  */
 package io.github.astrapi69.crypt.data.key.writer;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -68,7 +68,9 @@ public final class CertificateWriter
 		KeyFileFormat fileFormat) throws IOException, CertificateEncodingException
 	{
 		Objects.requireNonNull(file);
-		write(certificate, new FileOutputStream(file), fileFormat);
+		ByteArrayOutputStream encoded = new ByteArrayOutputStream();
+		write(certificate, encoded, fileFormat);
+		KeyWriter.writeWhole(encoded, file);
 	}
 
 	/**
@@ -125,8 +127,7 @@ public final class CertificateWriter
 	public static void writeInDerFormat(final X509Certificate certificate, final File file)
 		throws IOException, CertificateEncodingException
 	{
-		Objects.requireNonNull(file);
-		writeInDerFormat(certificate, new FileOutputStream(file));
+		write(certificate, file, KeyFileFormat.DER);
 	}
 
 	/**
@@ -164,8 +165,7 @@ public final class CertificateWriter
 	public static void writeInPemFormat(final X509Certificate certificate, final File file)
 		throws IOException, CertificateEncodingException
 	{
-		Objects.requireNonNull(file);
-		writeInPemFormat(certificate, new FileOutputStream(file));
+		write(certificate, file, KeyFileFormat.PEM);
 	}
 
 	/**

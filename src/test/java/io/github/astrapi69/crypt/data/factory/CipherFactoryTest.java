@@ -54,6 +54,8 @@ import io.github.astrapi69.crypt.data.model.CryptModel;
 /**
  * The unit test class for the class {@link CipherFactory}
  */
+// the methods that take a password as text are tested for as long as they are there
+@SuppressWarnings("deprecation")
 public class CipherFactoryTest
 {
 	/**
@@ -189,6 +191,7 @@ public class CipherFactoryTest
 	 *             if initialization of the cipher object fails
 	 */
 	@Test
+	@SuppressWarnings("deprecation")
 	public void testNewPBECipherWithPrivateKey()
 		throws NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException,
 		InvalidKeyException, InvalidAlgorithmParameterException

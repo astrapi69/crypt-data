@@ -37,6 +37,7 @@ import java.security.NoSuchProviderException;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.spec.InvalidKeySpecException;
+import java.util.Objects;
 import java.util.Optional;
 
 import org.bouncycastle.asn1.pkcs.PrivateKeyInfo;
@@ -143,19 +144,40 @@ public final class PemObjectReader
 	 *            the file with the password protected private key
 	 * @param password
 	 *            the password
-	 * @return the {@link PrivateKey} object or null if the given file is not a password protected
-	 *         private key
+	 * @return the {@link PrivateKey} object, or an empty {@link Optional} if the given file holds
+	 *         no key that is protected in the older format of OpenSSL
+	 * @throws IOException
+	 *             Signals that an I/O exception has occurred
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #readPemPrivateKey(File, char[])}, which takes the password as characters
+	 */
+	@Deprecated(since = "13.5")
+	public static Optional<PrivateKey> readPemPrivateKey(final @NonNull File keyFile,
+		String password) throws IOException
+	{
+		return readPemPrivateKey(keyFile, EncryptedPrivateKeyReader.charactersOf(password));
+	}
+
+	/**
+	 * Reads the given {@link File}( in *.pem format) that contains a password protected private key
+	 *
+	 * @param keyFile
+	 *            the file with the password protected private key
+	 * @param password
+	 *            the password, which is left as it is given
+	 * @return the {@link PrivateKey} object, or an empty {@link Optional} if the given file holds
+	 *         no key that is protected in the older format of OpenSSL
 	 * @throws IOException
 	 *             Signals that an I/O exception has occurred
 	 */
 	public static Optional<PrivateKey> readPemPrivateKey(final @NonNull File keyFile,
-		String password) throws IOException
+		final char[] password) throws IOException
 	{
 		Object pemKeyObject = readPemKeyObject(keyFile);
 		if (pemKeyObject instanceof PEMEncryptedKeyPair encryptedKeyPair)
 		{
 			PEMDecryptorProvider pemDecryptorProvider = new JcePEMDecryptorProviderBuilder()
-				.build(password.toCharArray());
+				.build(Objects.requireNonNull(password, "a password is required"));
 			PEMKeyPair pemKeyPair = encryptedKeyPair.decryptKeyPair(pemDecryptorProvider);
 
 			JcaPEMKeyConverter converter = new JcaPEMKeyConverter()

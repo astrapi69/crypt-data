@@ -30,19 +30,20 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.nio.file.Files;
-import java.security.AlgorithmParameters;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
-import java.security.Key;
 import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
+import java.security.Security;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.KeySpec;
 import java.security.spec.PKCS8EncodedKeySpec;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 
 import javax.crypto.BadPaddingException;
@@ -50,7 +51,6 @@ import javax.crypto.Cipher;
 import javax.crypto.EncryptedPrivateKeyInfo;
 import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.NoSuchPaddingException;
-import javax.crypto.SecretKeyFactory;
 
 import org.bouncycastle.asn1.ASN1ObjectIdentifier;
 import org.bouncycastle.asn1.pkcs.PBEParameter;
@@ -75,7 +75,7 @@ import org.bouncycastle.pkcs.jcajce.JcePKCSPBEInputDecryptorProviderBuilder;
 import io.github.astrapi69.crypt.api.provider.SecurityProvider;
 import io.github.astrapi69.crypt.data.factory.CipherFactory;
 import io.github.astrapi69.crypt.data.factory.KeySpecFactory;
-import io.github.astrapi69.crypt.data.factory.SecretKeyFactoryExtensions;
+import io.github.astrapi69.crypt.data.secret.PasswordBasedKey;
 import lombok.extern.java.Log;
 
 /**
@@ -125,8 +125,35 @@ public final class EncryptedPrivateKeyReader
 	 *             is thrown if an error occurs on read the pem file
 	 * @throws PKCSException
 	 *             is thrown if an error occurs on read the key file
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #getKeyPair(File, char[])}, which takes the password as characters
 	 */
+	@Deprecated(since = "13.5")
 	public static KeyPair getKeyPair(final File encryptedPrivateKeyFile, final String password)
+		throws FileNotFoundException, IOException, PEMException, PKCSException
+	{
+		return getKeyPair(encryptedPrivateKeyFile, charactersOf(password));
+	}
+
+	/**
+	 * Reads from the given {@link File} that contains the password protected {@link KeyPair} and
+	 * returns it
+	 *
+	 * @param encryptedPrivateKeyFile
+	 *            the file that contains the password protected {@link KeyPair}
+	 * @param password
+	 *            the password, which is left as it is given
+	 * @return the key pair
+	 * @throws FileNotFoundException
+	 *             is thrown if the file not found
+	 * @throws IOException
+	 *             Signals that an I/O exception has occurred
+	 * @throws PEMException
+	 *             is thrown if an error occurs on read the pem file
+	 * @throws PKCSException
+	 *             is thrown if an error occurs on read the key file
+	 */
+	public static KeyPair getKeyPair(final File encryptedPrivateKeyFile, final char[] password)
 		throws FileNotFoundException, IOException, PEMException, PKCSException
 	{
 		Object pemObject;
@@ -141,7 +168,8 @@ public final class EncryptedPrivateKeyReader
 		if (pemObject instanceof PEMEncryptedKeyPair)
 		{
 			PEMDecryptorProvider decryptorProvider = new JcePEMDecryptorProviderBuilder()
-				.setProvider(SecurityProvider.BC.name()).build(password.toCharArray());
+				.setProvider(SecurityProvider.BC.name())
+				.build(Objects.requireNonNull(password, "a password is required"));
 			keyPair = keyConverter
 				.getKeyPair(((PEMEncryptedKeyPair)pemObject).decryptKeyPair(decryptorProvider));
 		}
@@ -154,7 +182,8 @@ public final class EncryptedPrivateKeyReader
 			PKCS8EncryptedPrivateKeyInfo encryptedInfo = (PKCS8EncryptedPrivateKeyInfo)pemObject;
 			PrivateKey privateKey = keyConverter.getPrivateKey(
 				encryptedInfo.decryptPrivateKeyInfo(new JcePKCSPBEInputDecryptorProviderBuilder()
-					.setProvider(SecurityProvider.BC.name()).build(password.toCharArray())));
+					.setProvider(SecurityProvider.BC.name())
+					.build(Objects.requireNonNull(password, "a password is required"))));
 			keyPair = new KeyPair(null, privateKey); // No public key available in this case
 		}
 		else if (pemObject == null)
@@ -167,6 +196,19 @@ public final class EncryptedPrivateKeyReader
 			throw new PEMException("Invalid PEM object type: " + pemObject.getClass().getName());
 		}
 		return keyPair;
+	}
+
+	/**
+	 * The characters of the given password; a file that needs no password is read without one, so
+	 * no password stays none
+	 *
+	 * @param password
+	 *            the password, may be null
+	 * @return its characters or null if there is no password
+	 */
+	static char[] charactersOf(final String password)
+	{
+		return password == null ? null : password.toCharArray();
 	}
 
 	/**
@@ -191,15 +233,52 @@ public final class EncryptedPrivateKeyReader
 	 *             is thrown if initialization of the cipher object fails
 	 * @throws InvalidAlgorithmParameterException
 	 *             is thrown if initialization of the cipher object fails
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #readPasswordProtectedPrivateKey(byte[], char[], String)}, which takes the
+	 *             password as characters
 	 */
+	@Deprecated(since = "13.5")
 	public static PrivateKey readPasswordProtectedPrivateKey(final byte[] encryptedPrivateKeyBytes,
 		final String password, final String algorithm)
 		throws IOException, NoSuchAlgorithmException, NoSuchPaddingException,
 		InvalidKeySpecException, InvalidKeyException, InvalidAlgorithmParameterException
 	{
-		final KeySpec pkcs8KeySpec = decryptToPkcs8(encryptedPrivateKeyBytes, password);
-		final KeyFactory keyFactory = KeyFactory.getInstance(algorithm);
-		return keyFactory.generatePrivate(pkcs8KeySpec);
+		return newPrivateKey(
+			decryptToPkcs8(encryptedPrivateKeyBytes, () -> KeySpecFactory.newPBEKeySpec(password)),
+			algorithm);
+	}
+
+	/**
+	 * Reads the given byte array that contains a password protected private key
+	 *
+	 * @param encryptedPrivateKeyBytes
+	 *            the password protected private key as the byte array
+	 * @param password
+	 *            the password, which is left as it is given
+	 * @param algorithm
+	 *            the algorithm
+	 * @return the {@link PrivateKey} object
+	 * @throws IOException
+	 *             Signals that an I/O exception has occurred
+	 * @throws NoSuchAlgorithmException
+	 *             is thrown if instantiation of the SecretKeyFactory object fails
+	 * @throws NoSuchPaddingException
+	 *             is thrown if instantiation of the cypher object fails
+	 * @throws InvalidKeySpecException
+	 *             is thrown if generation of the SecretKey object fails
+	 * @throws InvalidKeyException
+	 *             is thrown if initialization of the cipher object fails
+	 * @throws InvalidAlgorithmParameterException
+	 *             is thrown if initialization of the cipher object fails
+	 */
+	public static PrivateKey readPasswordProtectedPrivateKey(final byte[] encryptedPrivateKeyBytes,
+		final char[] password, final String algorithm)
+		throws IOException, NoSuchAlgorithmException, NoSuchPaddingException,
+		InvalidKeySpecException, InvalidKeyException, InvalidAlgorithmParameterException
+	{
+		return newPrivateKey(
+			decryptToPkcs8(encryptedPrivateKeyBytes, () -> KeySpecFactory.newPBEKeySpec(password)),
+			algorithm);
 	}
 
 	/**
@@ -223,18 +302,86 @@ public final class EncryptedPrivateKeyReader
 	 *             is thrown if initialization of the cipher object fails
 	 * @throws InvalidAlgorithmParameterException
 	 *             is thrown if initialization of the cipher object fails
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #readPasswordProtectedPrivateKey(byte[], char[])}, which takes the
+	 *             password as characters
 	 */
+	@Deprecated(since = "13.5")
 	public static PrivateKey readPasswordProtectedPrivateKey(final byte[] encryptedPrivateKeyBytes,
 		final String password) throws IOException, NoSuchAlgorithmException, NoSuchPaddingException,
 		InvalidKeySpecException, InvalidKeyException, InvalidAlgorithmParameterException
 	{
-		final PKCS8EncodedKeySpec pkcs8KeySpec = decryptToPkcs8(encryptedPrivateKeyBytes, password);
+		return newPrivateKey(
+			decryptToPkcs8(encryptedPrivateKeyBytes, () -> KeySpecFactory.newPBEKeySpec(password)));
+	}
+
+	/**
+	 * Reads the given byte array with a password protected private key and returns the
+	 * {@link PrivateKey} object, of whatever algorithm the key inside it was made with
+	 *
+	 * @param encryptedPrivateKeyBytes
+	 *            the byte array with the password protected private key
+	 * @param password
+	 *            the password, which is left as it is given
+	 * @return the {@link PrivateKey} object
+	 * @throws IOException
+	 *             Signals that an I/O exception has occurred
+	 * @throws NoSuchAlgorithmException
+	 *             is thrown if instantiation of the cypher object fails
+	 * @throws NoSuchPaddingException
+	 *             is thrown if instantiation of the cypher object fails
+	 * @throws InvalidKeySpecException
+	 *             is thrown if the password is wrong or no key can be built from what was decrypted
+	 * @throws InvalidKeyException
+	 *             is thrown if initialization of the cipher object fails
+	 * @throws InvalidAlgorithmParameterException
+	 *             is thrown if initialization of the cipher object fails
+	 */
+	public static PrivateKey readPasswordProtectedPrivateKey(final byte[] encryptedPrivateKeyBytes,
+		final char[] password) throws IOException, NoSuchAlgorithmException, NoSuchPaddingException,
+		InvalidKeySpecException, InvalidKeyException, InvalidAlgorithmParameterException
+	{
+		return newPrivateKey(
+			decryptToPkcs8(encryptedPrivateKeyBytes, () -> KeySpecFactory.newPBEKeySpec(password)));
+	}
+
+	/**
+	 * Builds the {@link PrivateKey} object of the given algorithm from what was decrypted
+	 *
+	 * @param pkcs8KeySpec
+	 *            the PKCS#8 structure that was decrypted
+	 * @param algorithm
+	 *            the algorithm
+	 * @return the {@link PrivateKey} object
+	 * @throws NoSuchAlgorithmException
+	 *             is thrown if there is no such algorithm
+	 * @throws InvalidKeySpecException
+	 *             is thrown if no key of this algorithm can be built from what was decrypted
+	 */
+	private static PrivateKey newPrivateKey(final PKCS8EncodedKeySpec pkcs8KeySpec,
+		final String algorithm) throws NoSuchAlgorithmException, InvalidKeySpecException
+	{
+		return KeyFactory.getInstance(algorithm).generatePrivate(pkcs8KeySpec);
+	}
+
+	/**
+	 * Builds the {@link PrivateKey} object from what was decrypted, of whatever algorithm it names
+	 *
+	 * @param pkcs8KeySpec
+	 *            the PKCS#8 structure that was decrypted
+	 * @return the {@link PrivateKey} object
+	 * @throws InvalidKeySpecException
+	 *             is thrown if no key can be built from what was decrypted
+	 */
+	private static PrivateKey newPrivateKey(final PKCS8EncodedKeySpec pkcs8KeySpec)
+		throws InvalidKeySpecException
+	{
 		try
 		{
 			// what comes out of the decryption is a pkcs#8 structure, which names its own
 			// algorithm. It used to be guessed at instead, from a list of four that left out the
 			// edwards and montgomery families (issue #24)
-			return new JcaPEMKeyConverter().setProvider(SecurityProvider.BC.name())
+			return newKeyConverter()
 				.getPrivateKey(PrivateKeyInfo.getInstance(pkcs8KeySpec.getEncoded()));
 		}
 		catch (IllegalArgumentException | IOException noKeyInThere)
@@ -246,13 +393,28 @@ public final class EncryptedPrivateKeyReader
 	}
 
 	/**
+	 * Bouncy Castle builds the key where it is registered, and the providers that are there do so
+	 * where it is not
+	 *
+	 * @return the converter
+	 */
+	private static JcaPEMKeyConverter newKeyConverter()
+	{
+		final JcaPEMKeyConverter converter = new JcaPEMKeyConverter();
+		return Security.getProvider(SecurityProvider.BC.name()) == null
+			? converter
+			: converter.setProvider(SecurityProvider.BC.name());
+	}
+
+	/**
 	 * Decrypts the given password protected private key bytes and returns the PKCS#8 structure that
 	 * was sealed in them
 	 *
 	 * @param encryptedPrivateKeyBytes
 	 *            the byte array with the password protected private key
-	 * @param password
-	 *            the password
+	 * @param passwordKeySpec
+	 *            makes the key specification of the password when it is needed, so that no copy of
+	 *            the password is made for bytes that hold no protected private key
 	 * @return the {@link PKCS8EncodedKeySpec} object that was decrypted
 	 * @throws IOException
 	 *             Signals that an I/O exception has occurred
@@ -268,7 +430,8 @@ public final class EncryptedPrivateKeyReader
 	 *             is thrown if initialization of the cipher object fails
 	 */
 	private static PKCS8EncodedKeySpec decryptToPkcs8(final byte[] encryptedPrivateKeyBytes,
-		final String password) throws IOException, NoSuchAlgorithmException, NoSuchPaddingException,
+		final Supplier<KeySpec> passwordKeySpec)
+		throws IOException, NoSuchAlgorithmException, NoSuchPaddingException,
 		InvalidKeySpecException, InvalidKeyException, InvalidAlgorithmParameterException
 	{
 		final EncryptedPrivateKeyInfo encryptedPrivateKeyInfo = readEncryptedPrivateKeyInfo(
@@ -276,14 +439,11 @@ public final class EncryptedPrivateKeyReader
 		requireBoundedIterationCount(encryptedPrivateKeyBytes);
 		final String algName = encryptedPrivateKeyInfo.getAlgName();
 		final Cipher cipher = CipherFactory.newCipher(algName);
-		final KeySpec pbeKeySpec = KeySpecFactory.newPBEKeySpec(password);
-		final SecretKeyFactory secretKeyFactory = SecretKeyFactoryExtensions
-			.newSecretKeyFactory(algName);
-		final Key pbeKey = secretKeyFactory.generateSecret(pbeKeySpec);
-		final AlgorithmParameters algParameters = encryptedPrivateKeyInfo.getAlgParameters();
-		cipher.init(Cipher.DECRYPT_MODE, pbeKey, algParameters);
-		try
+		try (
+			PasswordBasedKey passwordBasedKey = PasswordBasedKey.of(passwordKeySpec.get(), algName))
 		{
+			cipher.init(Cipher.DECRYPT_MODE, passwordBasedKey.secretKey(),
+				encryptedPrivateKeyInfo.getAlgParameters());
 			// the cipher is run here rather than through getKeySpec(Cipher), which checks the
 			// decrypted bytes against what the jdk recognises as a key and refuses a
 			// diffie-hellman key with "Cannot retrieve the PKCS8EncodedKeySpec". Whether the bytes
@@ -463,7 +623,11 @@ public final class EncryptedPrivateKeyReader
 	 *             is thrown if initialization of the cipher object fails
 	 * @throws InvalidAlgorithmParameterException
 	 *             is thrown if initialization of the cipher object fails
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #readPasswordProtectedPrivateKey(File, char[])}, which takes the password
+	 *             as characters
 	 */
+	@Deprecated(since = "13.5")
 	public static PrivateKey readPasswordProtectedPrivateKey(final File encryptedPrivateKeyFile,
 		final String password) throws OperatorCreationException, PKCSException, IOException,
 		NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeySpecException,
@@ -473,6 +637,45 @@ public final class EncryptedPrivateKeyReader
 		// ec that left out the edwards and montgomery families, and turned running out of guesses
 		// into a null - the same answer a wrong password and a file holding no key at all gave, so
 		// the three could not be told apart (issue #24)
+		if (PrivateKeyReader.isPemFormat(encryptedPrivateKeyFile))
+		{
+			return getKeyPair(encryptedPrivateKeyFile, password).getPrivate();
+		}
+		return readPasswordProtectedPrivateKey(Files.readAllBytes(encryptedPrivateKeyFile.toPath()),
+			password);
+	}
+
+	/**
+	 * Reads the given {@link File} that contains a password protected private key, in PEM or in
+	 * DER, and returns the {@link PrivateKey} object; it never returns null (#24)
+	 *
+	 * @param encryptedPrivateKeyFile
+	 *            the file that contains the password protected private key
+	 * @param password
+	 *            the password, which is left as it is given
+	 * @return the {@link PrivateKey} object
+	 * @throws OperatorCreationException
+	 *             is thrown if an error occurs on the operator creation
+	 * @throws PKCSException
+	 *             is thrown if an error occurs on read the key file
+	 * @throws IOException
+	 *             is thrown if the file cannot be read
+	 * @throws NoSuchAlgorithmException
+	 *             is thrown if instantiation of the cypher object fails
+	 * @throws NoSuchPaddingException
+	 *             is thrown if instantiation of the cypher object fails
+	 * @throws InvalidKeySpecException
+	 *             is thrown if the password is wrong or no key can be built from what was decrypted
+	 * @throws InvalidKeyException
+	 *             is thrown if initialization of the cipher object fails
+	 * @throws InvalidAlgorithmParameterException
+	 *             is thrown if initialization of the cipher object fails
+	 */
+	public static PrivateKey readPasswordProtectedPrivateKey(final File encryptedPrivateKeyFile,
+		final char[] password) throws OperatorCreationException, PKCSException, IOException,
+		NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeySpecException,
+		InvalidKeyException, InvalidAlgorithmParameterException
+	{
 		if (PrivateKeyReader.isPemFormat(encryptedPrivateKeyFile))
 		{
 			return getKeyPair(encryptedPrivateKeyFile, password).getPrivate();
@@ -495,7 +698,10 @@ public final class EncryptedPrivateKeyReader
 	 *             is thrown if an error occurs on the operator creation
 	 * @throws PKCSException
 	 *             is thrown if an error occurs on read the key file
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #getPrivateKey(File, char[])}, which takes the password as characters
 	 */
+	@Deprecated(since = "13.5")
 	public static Optional<PrivateKey> getPrivateKey(final File encryptedPrivateKeyFile,
 		final String password) throws OperatorCreationException, PKCSException
 	{
@@ -505,14 +711,59 @@ public final class EncryptedPrivateKeyReader
 		}
 		catch (IOException | NoSuchAlgorithmException | NoSuchPaddingException
 			| InvalidKeySpecException | InvalidKeyException
-			| InvalidAlgorithmParameterException cannotBeOpened)
+			| InvalidAlgorithmParameterException reason)
 		{
-			// the empty optional is this method's way of saying so; the reason is kept for anyone
-			// who turns the log up rather than thrown, because the caller asked for an optional
-			log.log(Level.FINE, "The file '" + encryptedPrivateKeyFile
-				+ "' could not be opened as a password protected private key", cannotBeOpened);
-			return Optional.empty();
+			return cannotBeOpened(encryptedPrivateKeyFile, reason);
 		}
+	}
+
+	/**
+	 * Gets an {@link Optional} with the password protected private key from the given file. If it
+	 * does not match the optional is empty
+	 *
+	 * @param encryptedPrivateKeyFile
+	 *            the file that contains the password protected private key
+	 * @param password
+	 *            the password, which is left as it is given
+	 * @return the {@link Optional} object with the password protected private key from the given
+	 *         file or an empty {@link Optional} object if it does not match
+	 * @throws OperatorCreationException
+	 *             is thrown if an error occurs on the operator creation
+	 * @throws PKCSException
+	 *             is thrown if an error occurs on read the key file
+	 */
+	public static Optional<PrivateKey> getPrivateKey(final File encryptedPrivateKeyFile,
+		final char[] password) throws OperatorCreationException, PKCSException
+	{
+		try
+		{
+			return Optional.of(readPasswordProtectedPrivateKey(encryptedPrivateKeyFile, password));
+		}
+		catch (IOException | NoSuchAlgorithmException | NoSuchPaddingException
+			| InvalidKeySpecException | InvalidKeyException
+			| InvalidAlgorithmParameterException reason)
+		{
+			return cannotBeOpened(encryptedPrivateKeyFile, reason);
+		}
+	}
+
+	/**
+	 * Notes why a file could not be opened, and answers with the empty {@link Optional}
+	 *
+	 * @param encryptedPrivateKeyFile
+	 *            the file that could not be opened
+	 * @param reason
+	 *            why it could not be opened
+	 * @return the empty {@link Optional}
+	 */
+	private static Optional<PrivateKey> cannotBeOpened(final File encryptedPrivateKeyFile,
+		final Exception reason)
+	{
+		// the empty optional is this method's way of saying so; the reason is kept for anyone
+		// who turns the log up rather than thrown, because the caller asked for an optional
+		log.log(Level.FINE, "The file '" + encryptedPrivateKeyFile
+			+ "' could not be opened as a password protected private key", reason);
+		return Optional.empty();
 	}
 
 	/**
@@ -540,25 +791,60 @@ public final class EncryptedPrivateKeyReader
 	 *             is thrown if initialization of the cipher object fails
 	 * @throws PKCSException
 	 *             is thrown if an error occurs on read the key file
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #readPasswordProtectedPrivateKey(File, char[], String)}, which takes the
+	 *             password as characters
 	 */
+	@Deprecated(since = "13.5")
 	public static PrivateKey readPasswordProtectedPrivateKey(final File encryptedPrivateKeyFile,
 		final String password, final String algorithm) throws IOException, NoSuchAlgorithmException,
 		NoSuchPaddingException, InvalidKeySpecException, InvalidKeyException,
 		InvalidAlgorithmParameterException, PKCSException
 	{
-		PrivateKey privateKey = null;
-		boolean pemFormat = PrivateKeyReader.isPemFormat(encryptedPrivateKeyFile);
-		if (pemFormat)
+		if (PrivateKeyReader.isPemFormat(encryptedPrivateKeyFile))
 		{
-			// no null check needed: getKeyPair either returns a key pair or throws
-			privateKey = getKeyPair(encryptedPrivateKeyFile, password).getPrivate();
+			return getKeyPair(encryptedPrivateKeyFile, password).getPrivate();
 		}
-		else
+		return readPasswordProtectedPrivateKey(Files.readAllBytes(encryptedPrivateKeyFile.toPath()),
+			password, algorithm);
+	}
+
+	/**
+	 * Reads from the given {@link File} that contains the password protected private key and
+	 * returns it
+	 *
+	 * @param encryptedPrivateKeyFile
+	 *            the file that contains the password protected private key
+	 * @param password
+	 *            the password, which is left as it is given
+	 * @param algorithm
+	 *            the algorithm
+	 * @return the {@link PrivateKey} object
+	 * @throws IOException
+	 *             Signals that an I/O exception has occurred
+	 * @throws NoSuchAlgorithmException
+	 *             is thrown if instantiation of the SecretKeyFactory object fails
+	 * @throws NoSuchPaddingException
+	 *             is thrown if instantiation of the cypher object fails
+	 * @throws InvalidKeySpecException
+	 *             is thrown if generation of the SecretKey object fails
+	 * @throws InvalidKeyException
+	 *             is thrown if initialization of the cipher object fails
+	 * @throws InvalidAlgorithmParameterException
+	 *             is thrown if initialization of the cipher object fails
+	 * @throws PKCSException
+	 *             is thrown if an error occurs on read the key file
+	 */
+	public static PrivateKey readPasswordProtectedPrivateKey(final File encryptedPrivateKeyFile,
+		final char[] password, final String algorithm) throws IOException, NoSuchAlgorithmException,
+		NoSuchPaddingException, InvalidKeySpecException, InvalidKeyException,
+		InvalidAlgorithmParameterException, PKCSException
+	{
+		if (PrivateKeyReader.isPemFormat(encryptedPrivateKeyFile))
 		{
-			byte[] encryptedPrivateKeyBytes = Files.readAllBytes(encryptedPrivateKeyFile.toPath());
-			privateKey = readPasswordProtectedPrivateKey(encryptedPrivateKeyBytes, password,
-				algorithm);
+			return getKeyPair(encryptedPrivateKeyFile, password).getPrivate();
 		}
-		return privateKey;
+		return readPasswordProtectedPrivateKey(Files.readAllBytes(encryptedPrivateKeyFile.toPath()),
+			password, algorithm);
 	}
 }

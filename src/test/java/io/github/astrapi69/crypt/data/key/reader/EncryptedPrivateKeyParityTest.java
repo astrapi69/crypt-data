@@ -63,6 +63,8 @@ import io.github.astrapi69.crypt.data.key.writer.EncryptedPrivateKeyWriter;
  * diffie-hellman, dsa and ec - and turned running out of guesses into a null, so an edwards or
  * montgomery key was written and then answered with nothing at all.
  */
+// the methods that take a password as text are tested for as long as they are there
+@SuppressWarnings("deprecation")
 class EncryptedPrivateKeyParityTest
 {
 

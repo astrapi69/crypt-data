@@ -33,16 +33,15 @@ import java.security.spec.AlgorithmParameterSpec;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.KeySpec;
 import java.text.Normalizer;
+import java.util.Objects;
 
 import javax.crypto.Cipher;
 import javax.crypto.NoSuchPaddingException;
 import javax.crypto.SecretKey;
-import javax.crypto.SecretKeyFactory;
-import javax.crypto.spec.PBEKeySpec;
-import javax.crypto.spec.PBEParameterSpec;
 
 import io.github.astrapi69.crypt.api.algorithm.compound.CompoundAlgorithm;
 import io.github.astrapi69.crypt.data.model.CryptModel;
+import io.github.astrapi69.crypt.data.secret.PasswordBasedKey;
 
 /**
  * The factory class {@link CipherFactory} holds methods for creating {@link Cipher} objects
@@ -77,14 +76,11 @@ public final class CipherFactory
 		throws NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException,
 		InvalidKeyException, InvalidAlgorithmParameterException, UnsupportedEncodingException
 	{
-		final KeySpec keySpec = KeySpecFactory.newPBEKeySpec(model.getKey(), model.getSalt(),
-			model.getIterationCount());
-		final SecretKeyFactory factory = SecretKeyFactoryExtensions
-			.newSecretKeyFactory(model.getAlgorithm().getAlgorithm());
-		final SecretKey key = factory.generateSecret(keySpec);
-		final AlgorithmParameterSpec paramSpec = AlgorithmParameterSpecFactory
-			.newPBEParameterSpec(model.getSalt(), model.getIterationCount());
-		return newCipher(model.getOperationMode(), key, paramSpec, key.getAlgorithm());
+		return newPBECipher(
+			KeySpecFactory.newPBEKeySpec(KeySpecFactory.charactersOf(model.getKey()),
+				model.getSalt(), model.getIterationCount()),
+			model.getAlgorithm().getAlgorithm(), model.getSalt(), model.getIterationCount(),
+			model.getOperationMode());
 	}
 
 	/**
@@ -208,18 +204,95 @@ public final class CipherFactory
 	 *             if initialization of the cipher object fails
 	 * @throws InvalidAlgorithmParameterException
 	 *             if initialization of the cipher object fails
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #newCipher(char[], String, byte[], int, int)}, which takes the password as
+	 *             characters
 	 */
+	@Deprecated(since = "13.5")
 	public static Cipher newCipher(final String password, final String algorithm, final byte[] salt,
 		final int iterationCount, final int operationMode)
 		throws NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException,
 		InvalidKeyException, InvalidAlgorithmParameterException
 	{
-		final KeySpec keySpec = KeySpecFactory.newPBEKeySpec(password, salt, iterationCount);
-		final SecretKeyFactory factory = SecretKeyFactoryExtensions.newSecretKeyFactory(algorithm);
-		final SecretKey key = factory.generateSecret(keySpec);
-		final AlgorithmParameterSpec paramSpec = AlgorithmParameterSpecFactory
-			.newPBEParameterSpec(salt, iterationCount);
-		return newCipher(operationMode, key, paramSpec, key.getAlgorithm());
+		return newPBECipher(KeySpecFactory.newPBEKeySpec(password, salt, iterationCount), algorithm,
+			salt, iterationCount, operationMode);
+	}
+
+	/**
+	 * Factory method for creating a new {@link Cipher} from the given parameters
+	 *
+	 * @param password
+	 *            the password, which is left as it is given
+	 * @param algorithm
+	 *            the algorithm
+	 * @param salt
+	 *            the salt
+	 * @param iterationCount
+	 *            the iteration count
+	 * @param operationMode
+	 *            the operation mode for the new cipher object
+	 * @return the cipher
+	 * @throws NoSuchAlgorithmException
+	 *             if instantiation of the SecretKeyFactory object fails
+	 * @throws InvalidKeySpecException
+	 *             if generation of the SecretKey object fails
+	 * @throws NoSuchPaddingException
+	 *             if instantiation of the cipher object fails
+	 * @throws InvalidKeyException
+	 *             if initialization of the cipher object fails
+	 * @throws InvalidAlgorithmParameterException
+	 *             if initialization of the cipher object fails
+	 */
+	public static Cipher newCipher(final char[] password, final String algorithm, final byte[] salt,
+		final int iterationCount, final int operationMode)
+		throws NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException,
+		InvalidKeyException, InvalidAlgorithmParameterException
+	{
+		return newPBECipher(KeySpecFactory.newPBEKeySpec(password, salt, iterationCount), algorithm,
+			salt, iterationCount, operationMode);
+	}
+
+	/**
+	 * Creates a new password based {@link Cipher} from the key specification of a password. The
+	 * copy of the password in the specification is overwritten, and so is the one in the key where
+	 * the cipher does not need the key any more
+	 *
+	 * @param keySpec
+	 *            the key specification of the password
+	 * @param algorithm
+	 *            the algorithm
+	 * @param salt
+	 *            the salt
+	 * @param iterationCount
+	 *            the iteration count
+	 * @param operationMode
+	 *            the operation mode for the new cipher object
+	 * @return the cipher
+	 * @throws NoSuchAlgorithmException
+	 *             if instantiation of the SecretKeyFactory object fails
+	 * @throws InvalidKeySpecException
+	 *             if generation of the SecretKey object fails
+	 * @throws NoSuchPaddingException
+	 *             if instantiation of the cipher object fails
+	 * @throws InvalidKeyException
+	 *             if initialization of the cipher object fails
+	 * @throws InvalidAlgorithmParameterException
+	 *             if initialization of the cipher object fails
+	 */
+	private static Cipher newPBECipher(final KeySpec keySpec, final String algorithm,
+		final byte[] salt, final int iterationCount, final int operationMode)
+		throws NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException,
+		InvalidKeyException, InvalidAlgorithmParameterException
+	{
+		try (PasswordBasedKey passwordBasedKey = PasswordBasedKey.of(keySpec, algorithm))
+		{
+			final SecretKey key = passwordBasedKey.secretKey();
+			final Cipher cipher = newCipher(operationMode, key,
+				AlgorithmParameterSpecFactory.newPBEParameterSpec(salt, iterationCount),
+				key.getAlgorithm());
+			passwordBasedKey.leaveTo(cipher);
+			return cipher;
+		}
 	}
 
 	/**
@@ -288,18 +361,15 @@ public final class CipherFactory
 		throws NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException,
 		InvalidAlgorithmParameterException, InvalidKeyException
 	{
-		final PBEKeySpec keySpec = new PBEKeySpec(password);
-		final SecretKeyFactory factory = SecretKeyFactory.getInstance(algorithm);
-		final SecretKey key = factory.generateSecret(keySpec);
-		final PBEParameterSpec paramSpec = new PBEParameterSpec(salt, iterationCount);
-		return newCipher(operationMode, key, paramSpec, key.getAlgorithm());
+		return newPBECipher(KeySpecFactory.newPBEKeySpec(password), algorithm, salt, iterationCount,
+			operationMode);
 	}
 
 	/**
 	 * Factory method for creating a new PBE {@link Cipher} from the given parameters
 	 *
 	 * @param privateKey
-	 *            the private key
+	 *            the password
 	 * @param algorithm
 	 *            the algorithm
 	 * @param salt
@@ -319,13 +389,19 @@ public final class CipherFactory
 	 *             if initialization of the cipher object fails
 	 * @throws InvalidAlgorithmParameterException
 	 *             if initialization of the cipher object fails
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #newPBECipher(char[], int, String, byte[], int)}, which takes the password
+	 *             as characters. It takes them as they are given, while this method brings the
+	 *             password into the Unicode normalization form NFC first
 	 */
+	@Deprecated(since = "13.5")
 	public static Cipher newPBECipher(final String privateKey, final String algorithm,
 		final byte[] salt, final int iterationCount, final int operationMode)
 		throws NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException,
 		InvalidKeyException, InvalidAlgorithmParameterException
 	{
-		String normalizedPassword = Normalizer.normalize(privateKey, Normalizer.Form.NFC);
+		String normalizedPassword = Normalizer.normalize(
+			Objects.requireNonNull(privateKey, "a password is required"), Normalizer.Form.NFC);
 		final Cipher cipher = CipherFactory.newPBECipher(normalizedPassword.toCharArray(),
 			operationMode, algorithm, salt, iterationCount);
 		return cipher;

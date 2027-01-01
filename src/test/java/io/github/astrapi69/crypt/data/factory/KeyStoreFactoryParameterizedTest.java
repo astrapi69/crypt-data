@@ -44,6 +44,8 @@ import org.junit.jupiter.params.provider.CsvFileSource;
 /**
  * The parameterized test class for the class {@link KeyStoreFactory}
  */
+// the methods that take a password as text are tested for as long as they are there
+@SuppressWarnings("deprecation")
 public class KeyStoreFactoryParameterizedTest
 {
 

@@ -24,6 +24,7 @@
  */
 package io.github.astrapi69.crypt.data.key;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
@@ -36,9 +37,8 @@ import java.security.PrivateKey;
 import java.security.UnrecoverableEntryException;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateException;
+import java.util.Objects;
 
-import io.github.astrapi69.crypt.api.type.KeystoreType;
-import io.github.astrapi69.crypt.data.factory.KeyStoreFactory;
 
 /**
  * The extension class {@link KeyStoreExtensions} provides extension methods for the
@@ -75,11 +75,48 @@ public final class KeyStoreExtensions
 	 *             is thrown if the keystore file not found
 	 * @throws IOException
 	 *             Signals that an I/O exception has occurred
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #addAndStoreCertificate(KeyStore, File, char[], String, Certificate)},
+	 *             which takes the password as characters
 	 */
+	@Deprecated(since = "13.5")
 	public static void addAndStoreCertificate(final KeyStore keyStore, final File keystoreFile,
 		final String password, String alias, Certificate certificate)
 		throws KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException
 	{
+		addAndStoreCertificate(keyStore, keystoreFile, password.toCharArray(), alias, certificate);
+	}
+
+	/**
+	 * Add the given certificate to the given {@link KeyStore} object and stores it to the given
+	 * keystore file
+	 *
+	 * @param keyStore
+	 *            the keystore
+	 * @param keystoreFile
+	 *            the keystore file
+	 * @param password
+	 *            the password, which is left as it is given
+	 * @param alias
+	 *            the alias
+	 * @param certificate
+	 *            the certificate
+	 * @throws KeyStoreException
+	 *             is thrown if there is an error accessing the key store
+	 * @throws NoSuchAlgorithmException
+	 *             is thrown if instantiation of the SecretKeyFactory object fails
+	 * @throws CertificateException
+	 *             is thrown if there is an error with an certificate
+	 * @throws FileNotFoundException
+	 *             is thrown if the keystore file not found
+	 * @throws IOException
+	 *             Signals that an I/O exception has occurred
+	 */
+	public static void addAndStoreCertificate(final KeyStore keyStore, final File keystoreFile,
+		final char[] password, String alias, Certificate certificate)
+		throws KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException
+	{
+		Objects.requireNonNull(password, "a password is required");
 		addCertificate(keyStore, alias, certificate);
 		store(keyStore, keystoreFile, password);
 	}
@@ -115,8 +152,9 @@ public final class KeyStoreExtensions
 		String alias, PrivateKey privateKey, char[] password, Certificate[] certificateChain)
 		throws KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException
 	{
+		Objects.requireNonNull(password, "a password is required");
 		addPrivateKey(keyStore, alias, privateKey, password, certificateChain);
-		store(keyStore, keystoreFile, String.valueOf(password));
+		store(keyStore, keystoreFile, password);
 	}
 
 	/**
@@ -250,13 +288,48 @@ public final class KeyStoreExtensions
 	 *             the key store exception
 	 * @throws IOException
 	 *             Signals that an I/O exception has occurred
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #deleteAlias(File, String, char[])}, which takes the password as
+	 *             characters
 	 */
+	@Deprecated(since = "13.5")
 	public static void deleteAlias(final File keystoreFile, String alias, final String password)
 		throws NoSuchAlgorithmException, CertificateException, FileNotFoundException,
 		KeyStoreException, IOException
 	{
-		KeyStore keyStore = KeyStoreFactory.loadKeyStore(keystoreFile, KeystoreType.JKS.name(),
-			password);
+		deleteAlias(keystoreFile, alias, password.toCharArray());
+	}
+
+	/**
+	 * Delete the given alias from the given keystore file
+	 *
+	 * @param keystoreFile
+	 *            the keystore file
+	 * @param alias
+	 *            the alias
+	 * @param password
+	 *            the password, which is left as it is given
+	 * @throws NoSuchAlgorithmException
+	 *             the no such algorithm exception
+	 * @throws CertificateException
+	 *             the certificate exception
+	 * @throws FileNotFoundException
+	 *             the file not found exception
+	 * @throws KeyStoreException
+	 *             the key store exception
+	 * @throws IOException
+	 *             Signals that an I/O exception has occurred
+	 */
+	public static void deleteAlias(final File keystoreFile, String alias, final char[] password)
+		throws NoSuchAlgorithmException, CertificateException, FileNotFoundException,
+		KeyStoreException, IOException
+	{
+		Objects.requireNonNull(password, "a password is required");
+		if (!keystoreFile.isFile())
+		{
+			throw new FileNotFoundException("'" + keystoreFile + "' is not a file");
+		}
+		KeyStore keyStore = KeyStore.getInstance(keystoreFile, password);
 
 		keyStore.deleteEntry(alias);
 		store(keyStore, keystoreFile, password);
@@ -281,7 +354,10 @@ public final class KeyStoreExtensions
 	 *             is thrown if the keystore file not found
 	 * @throws IOException
 	 *             Signals that an I/O exception has occurred
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #store(KeyStore, File, char[])}, which takes the password as characters
 	 */
+	@Deprecated(since = "13.5")
 	public static void store(final KeyStore keyStore, final File keystoreFile,
 		final String password)
 		throws KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException
@@ -313,9 +389,13 @@ public final class KeyStoreExtensions
 		final char[] password)
 		throws KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException
 	{
+		// opening the file empties it, so what is written comes first: a key store that cannot be
+		// stored leaves the file as it was
+		ByteArrayOutputStream stored = new ByteArrayOutputStream();
+		keyStore.store(stored, password);
 		try (FileOutputStream fos = new FileOutputStream(keystoreFile))
 		{
-			keyStore.store(fos, password);
+			stored.writeTo(fos);
 		}
 	}
 }

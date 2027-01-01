@@ -24,8 +24,11 @@
  */
 package io.github.astrapi69.crypt.data.key.writer;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -67,6 +70,25 @@ public final class KeyWriter
 		// StoreFileExtensions.toFile from file-worker wrote through a PrintWriter, which swallows
 		// it, so a full disk left an empty or cut off key file unreported (#125). PEM is ASCII.
 		Files.writeString(file.toPath(), pemFormat, StandardCharsets.US_ASCII);
+	}
+
+	/**
+	 * Writes the given bytes into the given file. Opening a file empties it, so whoever calls this
+	 * has everything the file shall hold: what fails before leaves the file as it was
+	 *
+	 * @param content
+	 *            the whole content of the file
+	 * @param file
+	 *            the file to write in
+	 * @throws IOException
+	 *             if the file cannot be opened or written
+	 */
+	static void writeWhole(final ByteArrayOutputStream content, final File file) throws IOException
+	{
+		try (OutputStream outputStream = new FileOutputStream(file))
+		{
+			content.writeTo(outputStream);
+		}
 	}
 
 }

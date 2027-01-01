@@ -44,6 +44,8 @@ import io.github.astrapi69.crypt.api.algorithm.compound.CompoundAlgorithm;
 /**
  * The unit test class for the class {@link KeySpecFactory}
  */
+// the methods that take a password as text are tested for as long as they are there
+@SuppressWarnings("deprecation")
 public class KeySpecFactoryTest
 {
 
@@ -58,8 +60,7 @@ public class KeySpecFactoryTest
 		actual = KeySpecFactory.newPBEKeySpec(CompoundAlgorithm.PASSWORD);
 		assertNotNull(actual);
 
-		actual = KeySpecFactory.newPBEKeySpec(null);
-		assertNotNull(actual);
+		assertThrows(NullPointerException.class, () -> KeySpecFactory.newPBEKeySpec((String)null));
 	}
 
 	/**
@@ -74,9 +75,8 @@ public class KeySpecFactoryTest
 			CompoundAlgorithm.ITERATIONCOUNT);
 		assertNotNull(actual);
 
-		actual = KeySpecFactory.newPBEKeySpec(null, CompoundAlgorithm.SALT,
-			CompoundAlgorithm.ITERATIONCOUNT);
-		assertNotNull(actual);
+		assertThrows(NullPointerException.class, () -> KeySpecFactory.newPBEKeySpec((String)null,
+			CompoundAlgorithm.SALT, CompoundAlgorithm.ITERATIONCOUNT));
 	}
 
 	/**

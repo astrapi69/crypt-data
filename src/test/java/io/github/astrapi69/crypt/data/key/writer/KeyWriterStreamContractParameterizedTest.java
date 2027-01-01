@@ -65,6 +65,8 @@ import io.github.astrapi69.crypt.data.key.reader.EncryptedPrivateKeyReader;
  * {@link PublicKeyWriter}, {@link CertificateWriter} and {@link EncryptedPrivateKeyWriter}: the
  * expected bytes must be written and the given stream must be closed afterwards
  */
+// the methods that take a password as text are tested for as long as they are there
+@SuppressWarnings("deprecation")
 class KeyWriterStreamContractParameterizedTest
 {
 
@@ -171,6 +173,12 @@ class KeyWriterStreamContractParameterizedTest
 			new WriterCase("PublicKeyWriter.write(PublicKey, OutputStream)",
 				outputStream -> PublicKeyWriter.write(keyPair.getPublic(), outputStream),
 				written -> assertArrayEquals(keyPair.getPublic().getEncoded(), written)),
+			new WriterCase("CertificateWriter.writeInDerFormat(X509Certificate, OutputStream)",
+				outputStream -> CertificateWriter.writeInDerFormat(certificate, outputStream),
+				written -> assertArrayEquals(certificate.getEncoded(), written)),
+			new WriterCase("CertificateWriter.writeInPemFormat(X509Certificate, OutputStream)",
+				outputStream -> CertificateWriter.writeInPemFormat(certificate, outputStream),
+				KeyWriterStreamContractParameterizedTest::assertPemCertificate),
 			new WriterCase("CertificateWriter.write(..., DER)",
 				outputStream -> CertificateWriter.write(certificate, outputStream,
 					KeyFileFormat.DER),

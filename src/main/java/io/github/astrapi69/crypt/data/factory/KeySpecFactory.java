@@ -27,14 +27,13 @@ package io.github.astrapi69.crypt.data.factory;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.security.spec.KeySpec;
+import java.util.Objects;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.DESKeySpec;
 import javax.crypto.spec.DESedeKeySpec;
 import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
-
-import io.github.astrapi69.crypt.api.algorithm.compound.CompoundAlgorithm;
 
 /**
  * The factory class {@link KeySpecFactory} holds methods for creating {@link KeySpec} objects
@@ -47,19 +46,30 @@ public final class KeySpecFactory
 	}
 
 	/**
-	 * Factory method for creating a new {@link PBEKeySpec} from the given private key
+	 * Factory method for creating a new {@link PBEKeySpec} from the given password
 	 *
-	 * @param privateKey
-	 *            the private key
-	 * @return the new {@link PBEKeySpec} from the given private key
+	 * @param password
+	 *            the password, never null
+	 * @return the new {@link PBEKeySpec} from the given password
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #newPBEKeySpec(char[])}, which takes the password as characters
 	 */
-	public static KeySpec newPBEKeySpec(final String privateKey)
+	@Deprecated(since = "13.5")
+	public static KeySpec newPBEKeySpec(final String password)
 	{
-		if (privateKey == null)
-		{
-			return new PBEKeySpec(CompoundAlgorithm.PASSWORD.toCharArray());
-		}
-		return new PBEKeySpec(privateKey.toCharArray());
+		return newPBEKeySpec(charactersOf(password));
+	}
+
+	/**
+	 * Factory method for creating a new {@link PBEKeySpec} from the given password
+	 *
+	 * @param password
+	 *            the password, which is copied and left as it is given
+	 * @return the new {@link PBEKeySpec} from the given password
+	 */
+	public static KeySpec newPBEKeySpec(final char[] password)
+	{
+		return new PBEKeySpec(Objects.requireNonNull(password, "a password is required"));
 	}
 
 	/**
@@ -67,21 +77,54 @@ public final class KeySpecFactory
 	 * iteration count
 	 *
 	 * @param password
-	 *            the password
+	 *            the password, never null
+	 * @param salt
+	 *            the salt
+	 * @param iterationCount
+	 *            the iteration count
+	 * @return the new {@link PBEKeySpec} from the given password, salt and the iteration count
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #newPBEKeySpec(char[], byte[], int)}, which takes the password as
+	 *             characters
+	 */
+	@Deprecated(since = "13.5")
+	public static KeySpec newPBEKeySpec(final String password, final byte[] salt,
+		final int iterationCount)
+	{
+		return newPBEKeySpec(charactersOf(password), salt, iterationCount);
+	}
+
+	/**
+	 * Factory method for creating a new {@link PBEKeySpec} from the given password, salt and the
+	 * iteration count
+	 *
+	 * @param password
+	 *            the password, which is copied and left as it is given
 	 * @param salt
 	 *            the salt
 	 * @param iterationCount
 	 *            the iteration count
 	 * @return the new {@link PBEKeySpec} from the given password, salt and the iteration count
 	 */
-	public static KeySpec newPBEKeySpec(final String password, final byte[] salt,
+	public static KeySpec newPBEKeySpec(final char[] password, final byte[] salt,
 		final int iterationCount)
 	{
-		if (password == null)
-		{
-			return new PBEKeySpec(CompoundAlgorithm.PASSWORD.toCharArray(), salt, iterationCount);
-		}
-		return new PBEKeySpec(password.toCharArray(), salt, iterationCount);
+		return new PBEKeySpec(Objects.requireNonNull(password, "a password is required"), salt,
+			iterationCount);
+	}
+
+	/**
+	 * The characters of the given password
+	 *
+	 * @param password
+	 *            the password
+	 * @return its characters
+	 * @throws NullPointerException
+	 *             if there is no password
+	 */
+	static char[] charactersOf(final String password)
+	{
+		return Objects.requireNonNull(password, "a password is required").toCharArray();
 	}
 
 	/**
