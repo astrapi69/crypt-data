@@ -35,9 +35,10 @@ CHANGED:
 
 DEPRECATED:
 
-- the 19 methods of `CipherFactory`, `EncryptedPrivateKeyReader`, `EncryptedPrivateKeyWriter`, `KeySpecFactory`,
+- the 20 methods of `CipherFactory`, `EncryptedPrivateKeyReader`, `EncryptedPrivateKeyWriter`, `KeySpecFactory`,
   `KeyStoreExtensions`, `KeyStoreFactory` and `PemObjectReader` that take a password as a `String`. Each has a
-  counterpart that takes it as `char[]`, which its note names, and works as before until the next major version (#194)
+  counterpart that takes it as `char[]`, which its note names (#194, #201). `CipherFactory.newCipher(CryptModel)`, where
+  the model carries the password as its key, stays as it is
 
 FIXED:
 

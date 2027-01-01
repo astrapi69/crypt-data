@@ -369,7 +369,7 @@ public final class CipherFactory
 	 * Factory method for creating a new PBE {@link Cipher} from the given parameters
 	 *
 	 * @param privateKey
-	 *            the private key
+	 *            the password
 	 * @param algorithm
 	 *            the algorithm
 	 * @param salt
@@ -389,7 +389,12 @@ public final class CipherFactory
 	 *             if initialization of the cipher object fails
 	 * @throws InvalidAlgorithmParameterException
 	 *             if initialization of the cipher object fails
+	 * @deprecated a {@link String} cannot be overwritten once it is not needed any more; use
+	 *             {@link #newPBECipher(char[], int, String, byte[], int)}, which takes the password
+	 *             as characters. It takes them as they are given, while this method brings the
+	 *             password into the Unicode normalization form NFC first
 	 */
+	@Deprecated(since = "13.5")
 	public static Cipher newPBECipher(final String privateKey, final String algorithm,
 		final byte[] salt, final int iterationCount, final int operationMode)
 		throws NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException,
